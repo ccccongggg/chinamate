@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.8.1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      # pnpm 12 中 ERR_PNPM_IGNORED_BUILDS 是硬错误；
+      # allowBuilds 已写在 pnpm-workspace.yaml，这里用 frozen lockfile 保证可复现。
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck (all workspace packages)
+        run: pnpm -r --if-present typecheck
+
+      - name: Unit tests
+        run: pnpm -r --if-present test
+
+      # 两份跨文件字符串契约：模板 source_ids ↔ seed、模板 profile.* ↔ 引擎快照。
+      # 这些断链不会让 typecheck 或单测失败，必须单独卡住。
+      - name: Cross-file contract gates
+        run: |
+          pnpm check:refs
+          pnpm check:fields
+
+      # AI 助手的合规行为评估（P0-1）。无 key 时跑确定性判定层，
+      # 断言照样有效：护栏、引用核验状态、拒答文案都是纯代码产出，不依赖模型。
+      - name: AI assistant eval (34 cases)
+        run: pnpm eval:ai
+
+      # 知乎知识引擎评估（线上真正在跑的回答引擎 /api/ask）：
+      # 三态护栏、引用相关性、跨主题引用守卫、数字守卫、限流。
+      - name: Zhihu knowledge engine eval
+        run: pnpm eval:zhihu
+
+      # tsconfig 污染守卫（P2-6）：
+      # `next build` 会把**当次构建的产物目录**写进 tsconfig.json 的 include
+      #（`CM_DIST_DIR=.next-xxx` 时），发布目录 deploy/web 因此被反复改写、
+      # 越积越多。构建前查一次（提交进仓库的 tsconfig 必须干净），
+      # 构建后还原 + 再查一次（构建刚写进去的清掉，且证明还原真的生效）。
+      - name: tsconfig pollution guard (before build)
+        run: pnpm check:tsconfig
+
+      - name: Web production build
+        run: pnpm --filter @cm/web build
+
+      - name: tsconfig pollution guard (after build)
+        run: |
+          pnpm restore:tsconfig
+          pnpm check:tsconfig
+
+      # 演示产物新鲜度守卫（QA P3-1）：
+      # `apps/web/.next` 曾是一份**陈旧构建**（比 `/api/ask` 的源码还早），
+      # 而根脚本 `demo` 没有 prebuild —— clone 下来直接 `pnpm demo`，
+      # 助手整个哑掉（`/api/ask` 返回 404）。这类问题**不报错**，
+      # 只有问答链路是死的，所以必须有显式闸门。
+      # `--allow-missing`：本步骤跑在构建之前、或产物在别的目录时，
+      # 按「无产物」处理（不误红）—— 产物过期才是真问题。
+      - name: Demo artifact freshness guard
+        run: pnpm demo:freshness:ci
+
+      - name: Summary
+        if: always()
+        run: echo "CI result: ${{ job.status }}"

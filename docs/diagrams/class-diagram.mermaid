@@ -1,0 +1,156 @@
+%% 华伴 ChinaMate — 领域模型类图（Mermaid 源码）
+%% 对应 docs/02_架构设计与任务分工.md §4.4
+%% 说明：这是 rule-engine 的输入/输出类型，不是数据库表（表见 §4.2 DDL）
+
+classDiagram
+    class ProfileSnapshot {
+        +string userId
+        +string nationalityCode
+        +string currentCountryCode
+        +string targetCityId
+        +string targetSchoolId
+        +string arrivalDate
+        +string studyLevel
+        +string visaType
+        +string visaStatus
+        +string accommodationStatus
+        +string flightStatus
+        +string timezone
+        +FieldMetaMap meta
+        +get(field) ValueWithConfidence
+        +has(field) bool
+    }
+
+    class FieldMeta {
+        +string fieldName
+        +FieldSource source
+        +Confidence confidence
+        +string updatedAt
+        +string confirmedAt
+    }
+
+    class ValueWithConfidence {
+        +any value
+        +Confidence effectiveConfidence
+    }
+
+    class TaskTemplateV1 {
+        +string taskId
+        +number version
+        +TemplateStatus status
+        +RolloutPolicy rolloutPolicy
+        +string titleEn
+        +string titleZh
+        +string category
+        +string stage
+        +number basePriority
+        +RiskLevel riskLevel
+        +boolean requiresVerifiedSource
+        +Predicate triggerConditions
+        +ApplicabilityRule[] applicabilityRules
+        +DueRule dueRule
+        +string[] prerequisiteIds
+        +ReminderRule[] reminderRules
+        +string[] sourceIds
+    }
+
+    class ApplicabilityRule {
+        +string ruleId
+        +Predicate when
+        +Verdict verdict
+        +string reasonKey
+        +string[] missingFields
+    }
+
+    class Predicate {
+        +string field
+        +string op
+        +any value
+        +evaluate(profile, taskStates, now) Tri
+    }
+
+    class DueRule {
+        +string type
+        +number days
+        +string prerequisiteId
+        +string sourceId
+    }
+
+    class ReminderRule {
+        +string ruleId
+        +Trigger trigger
+        +string priority
+        +string templateKey
+        +string[] cancelOn
+        +boolean skipIfBlocked
+        +number maxOccurrences
+    }
+
+    class Decision {
+        +string taskId
+        +Applicability applicability
+        +TaskStatus status
+        +ApplicabilityReason[] reasons
+        +string dueAt
+        +DueSource dueSource
+        +number priorityScore
+        +string[] blockedBy
+        +boolean inPlan
+        +string[] warnings
+    }
+
+    class ApplicabilityReason {
+        +string ruleId
+        +Verdict verdict
+        +string reasonKey
+        +string[] missingFields
+    }
+
+    class PlanResult {
+        +Decision[] decisions
+        +PlanWarning[] warnings
+        +PlanCounts counts
+        +string engineVersion
+        +string inputHash
+    }
+
+    class PlanDiff {
+        +Decision[] toCreate
+        +TaskPatch[] toUpdate
+        +string[] toDropFromPlan
+        +compute(existing, decisions) TaskPatch[]
+    }
+
+    class TaskPatch {
+        +string userTaskId
+        +TaskStatus status
+        +string dueAt
+        +number priorityScore
+        +StatusEvent[] events
+    }
+
+    class StateMachine {
+        +TransitionTable table
+        +assertTransition(from, action, ctx) TransitionResult
+        +allowedActions(from, ctx) string[]
+    }
+
+    class ReplanEngine {
+        +replan(trigger, existing, newDecisions) TaskPatch[]
+    }
+
+    ProfileSnapshot "1" --> "*" FieldMeta : has meta per field
+    ProfileSnapshot --> ValueWithConfidence : get returns
+    TaskTemplateV1 "1" --> "*" ApplicabilityRule : declares
+    TaskTemplateV1 --> Predicate : trigger
+    TaskTemplateV1 --> DueRule : due
+    TaskTemplateV1 "1" --> "*" ReminderRule : reminds
+    ApplicabilityRule --> Predicate : when
+    Decision --> ProfileSnapshot : evaluated against
+    Decision "1" --> "*" ApplicabilityReason : explains
+    PlanResult "1" --> "*" Decision : contains
+    PlanResult --> PlanDiff : diffed by
+    PlanDiff "1" --> "*" TaskPatch : emits
+    StateMachine --> Decision : guards actions on
+    ReplanEngine --> PlanResult : consumes
+    ReplanEngine "1" --> "*" TaskPatch : emits

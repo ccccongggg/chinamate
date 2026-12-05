@@ -1,0 +1,81 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - banner [ref=e3]:
+      - generic [ref=e4]:
+        - link "ChinaMate华伴" [ref=e5] [cursor=pointer]:
+          - /url: /en/home
+          - generic [aria-hidden] [ref=e6]: 华
+        - link "4 unread notifications" [ref=e8] [cursor=pointer]:
+          - /url: /en/notifications
+          - generic [ref=e9]: "4"
+        - link "Open profile and settings" [ref=e13] [cursor=pointer]:
+          - /url: /en/settings
+    - main [ref=e16]:
+      - generic [ref=e19]:
+        - generic [ref=e20]:
+          - paragraph [ref=e21]: 🧪 Demo mode · showing fixture data
+          - text: Everything is clickable for a full walkthrough; data is fake and offline.
+        - button "User path" [ref=e22] [cursor=pointer]
+      - generic [ref=e26]:
+        - generic [ref=e27]:
+          - heading "Hello" [level=1] [ref=e28]
+          - paragraph [ref=e29]: Nigeria → Tsinghua University
+        - generic [ref=e30]:
+          - generic [ref=e32]:
+            - paragraph [ref=e33]: Arrival countdown
+            - generic [ref=e34]:
+              - generic [ref=e35]: "45"
+              - generic [ref=e36]: 45 days
+            - paragraph [ref=e37]: 45 days to arrival
+          - generic [ref=e40]:
+            - generic [ref=e41]:
+              - heading "Preparation" [level=2] [ref=e42]
+              - generic [ref=e43]: 20%
+            - progressbar [ref=e44]
+            - generic [ref=e46]:
+              - paragraph [ref=e47]: 2 of 10 tasks done
+              - text: Counted from your real task statuses.
+          - generic [ref=e50]:
+            - generic [ref=e51]:
+              - generic [ref=e52]: Your next step
+              - generic [ref=e53]: In progress
+            - heading "Verify your visa and entry requirements" [level=2] [ref=e55]
+            - generic [ref=e56]:
+              - generic [ref=e57]: Admin
+              - generic [ref=e59]: 6 Dec 2026 · Based on your arrival date
+            - generic [ref=e60]: Source needs verification
+            - link "Open task" [ref=e64] [cursor=pointer]:
+              - /url: /en/tasks/ut_03
+          - generic [ref=e69]:
+            - heading "Due soon" [level=2] [ref=e70]
+            - generic [ref=e71]:
+              - link "Plan how to get from the airport to your accommodation 5 Dec 2026" [ref=e72] [cursor=pointer]:
+                - /url: /en/tasks/ut_08
+                - paragraph [ref=e73]: Plan how to get from the airport to your accommodation
+                - generic [ref=e74]: 5 Dec 2026
+              - link "Verify your visa and entry requirements 6 Dec 2026" [ref=e75] [cursor=pointer]:
+                - /url: /en/tasks/ut_03
+                - paragraph [ref=e76]: Verify your visa and entry requirements
+                - generic [ref=e77]: 6 Dec 2026
+              - link "Confirm your flight details 7 Dec 2026" [ref=e78] [cursor=pointer]:
+                - /url: /en/tasks/ut_07
+                - paragraph [ref=e79]: Confirm your flight details
+                - generic [ref=e80]: 7 Dec 2026
+        - generic [ref=e81]:
+          - link "Ask ChinaMate" [ref=e82] [cursor=pointer]:
+            - /url: /en/help
+          - link "View all tasks" [ref=e86] [cursor=pointer]:
+            - /url: /en/tasks
+    - navigation [ref=e87]:
+      - generic [ref=e88]:
+        - link "Home" [ref=e89] [cursor=pointer]:
+          - /url: /en/home
+        - link "My Tasks" [ref=e94] [cursor=pointer]:
+          - /url: /en/tasks
+        - link "Smart Help" [ref=e98] [cursor=pointer]:
+          - /url: /en/help
+        - link "Explore China" [ref=e102] [cursor=pointer]:
+          - /url: /en/explore
+        - link "Settings" [ref=e106] [cursor=pointer]:
+          - /url: /en/settings
+  - alert [ref=e110]

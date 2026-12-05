@@ -1,0 +1,33 @@
+# ============================================================================
+# ChinaMate 本地依赖（可选）
+#
+# 默认路：不启动本文件也能跑 —— apps/api 在 DATABASE_URL 为空时自动切换为内存仓储。
+# 需要在本地跑真实 PostgreSQL（含 pgvector，用于 knowledge_chunks 向量检索）时：
+#   docker compose up -d
+#   # 然后把 .env 里的 DATABASE_URL 设为：
+#   # postgres://chinamate:chinamate@localhost:5433/chinamate
+# ============================================================================
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: chinamate-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: chinamate
+      POSTGRES_USER: chinamate
+      POSTGRES_PASSWORD: chinamate
+      # 统一 UTC，避免容器与宿主机时区差异污染 timestamptz 断言
+      TZ: UTC
+    ports:
+      # 宿主用 5433，避免与本机已装的 5432 冲突
+      - "5433:5432"
+    volumes:
+      - chinamate-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U chinamate -d chinamate"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  chinamate-pgdata:

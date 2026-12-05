@@ -1,0 +1,54 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --cm-paper: #faf8f3;
+  --cm-ink: #1b1a17;
+  --cm-celadon: #0f5b4e;
+  --cm-amber: #c9812f;
+  --cm-border: #e8e3d9;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background-color: var(--cm-paper);
+  color: var(--cm-ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* 移动端输入框字号小于 16px 会触发 iOS 自动缩放，这里统一兜底。 */
+input,
+textarea,
+select {
+  font-size: max(16px, 1em);
+}
+
+a {
+  color: var(--cm-celadon);
+}
+
+*:focus-visible {
+  outline: 2px solid var(--cm-celadon);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

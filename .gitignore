@@ -1,0 +1,37 @@
+node_modules/
+.next/
+# 构建产物目录的变体（CM_DIST_DIR=.next-check3 之类），
+# 它们是本地验证用的临时产物，不能进仓库，也不能进发布目录。
+.next-*/
+out/
+dist/
+build/
+coverage/
+.turbo/
+*.tsbuildinfo
+
+.env
+.env.local
+.env.*.local
+
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# ===== 本地临时产物 / 测试缓存（不入库，避免污染 worktree 基线）=====
+.qa-tmp/
+.stale-builds/
+.playwright-cli/
+.wbapp_*.genie
+
+# WorkBuddy 本地会话状态（保留在磁盘，但不进仓库，避免各 worktree 状态互相覆盖）
+.workbuddy/
+
+# 提交材料（含个人信息，仅本地留存）
+_submit/

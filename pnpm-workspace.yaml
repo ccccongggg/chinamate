@@ -1,0 +1,11 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# pnpm 12 默认禁止依赖执行 postinstall（ERR_PNPM_IGNORED_BUILDS）。
+# 这里只放行构建工具链所需的最小集合，其余一律不执行脚本（供应链最小权限）。
+# 注意：pnpm 12 起该配置只从 pnpm-workspace.yaml 读取，package.json 的 "pnpm" 字段已失效。
+allowBuilds:
+  esbuild: true
+  "@swc/core": true
+  sharp: true

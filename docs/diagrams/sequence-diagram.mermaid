@@ -1,0 +1,135 @@
+%% 华伴 ChinaMate — 关键时序图（Mermaid 源码，可直接粘贴到支持 Mermaid 的渲染器）
+%% 对应 docs/02_架构设计与任务分工.md 附录 A
+
+%% ============================================================
+%% A.1 计划生成
+%% ============================================================
+sequenceDiagram
+    autonumber
+    participant U as User
+    participant W as Next.js BFF
+    participant P as PlanOrchestrator
+    participant R as rule-engine
+    participant D as PostgreSQL
+    participant N as ReminderPlanner
+
+    U->>W: POST /api/v1/plans/generate
+    W->>P: POST /plans/generate (sid cookie)
+    P->>D: SELECT user_profiles + profile_field_meta
+    P->>D: SELECT task_templates WHERE status='active'
+    P->>D: SELECT user_tasks (existing)
+    P->>D: SELECT knowledge_sources verification
+    P->>P: build ProfileSnapshot (inferred to unknown)
+    P->>R: evaluatePlan(snapshot, templates, existing, ctx)
+    Note over R: 1 trigger filter<br/>2 applicability 3-state<br/>3 topo sort + cycle detect<br/>4 due assign + clamp<br/>5 blocked_by<br/>6 priority score
+    R-->>P: PlanResult decisions warnings counts inputHash
+    P->>P: PlanDiff(existing, decisions)
+    P->>D: BEGIN
+    P->>D: upsert plans (old to superseded)
+    P->>D: upsert user_tasks (keep completed / not_applicable)
+    P->>D: INSERT task_status_events (actor=rule_engine)
+    P->>N: reschedule unsent reminders (same tx)
+    P->>D: COMMIT
+    P-->>W: 201 PlanResponse
+    W-->>U: Home: countdown / progress / next step
+
+%% ============================================================
+%% A.2 状态变更（含前置阻塞与 override）
+%% ============================================================
+sequenceDiagram
+    autonumber
+    participant U as User
+    participant TS as TaskService
+    participant SM as stateMachine
+    participant RE as replan
+    participant NS as ReminderPlanner
+    participant D as PostgreSQL
+
+    U->>TS: PATCH /tasks/id {action: complete, expected_version, confirmed: true}
+    TS->>D: SELECT FOR UPDATE (check row_version)
+    TS->>SM: assertTransition(to_do to completed, ctx blockedBy)
+    alt blockedBy not empty and no override
+        SM-->>TS: PreconditionBlocked blocked_by can_override
+        TS-->>U: 422 PRECONDITION_BLOCKED
+        U->>TS: retry with override_blocked true
+    end
+    SM-->>TS: Allowed
+    TS->>D: UPDATE status completed_at completed_by row_version+1
+    TS->>D: INSERT task_status_events
+    TS->>RE: replan(trigger=task_completed, existing)
+    RE-->>TS: TaskPatch downstream due priority
+    TS->>D: apply patches + events
+    TS->>NS: cancelUnsent(task) + reschedule(downstream)
+    NS->>D: UPDATE notifications
+    TS->>D: COMMIT
+    TS-->>U: 200 task replan notifications
+
+%% ============================================================
+%% A.3 AI 助手消息（含高风险拦截与降级）
+%% ============================================================
+sequenceDiagram
+    autonumber
+    participant U as User
+    participant A as AssistantOrchestrator
+    participant GR as Guardrail
+    participant KS as Retriever
+    participant L as LlmProvider
+    participant D as PostgreSQL
+
+    U->>A: POST /assistant/message {mode, task_id, text, ai_locale}
+    A->>D: read profile + meta, task context, last 8 messages
+    A->>GR: classifyIntent(text, context)
+    GR-->>A: risk high, topics
+    A->>KS: retrieve(query, scope=profile, k=6, riskFilter)
+    KS-->>A: chunks with source meta and verified_at
+    alt high risk AND no verified source in scope
+        A-->>U: insufficient_source answer + official entry points, citations empty
+    else verified source present
+        A->>L: chat(system + context + sources + guardrails)
+        L-->>A: JSON answer citations confidence actions
+        A->>GR: validateCitations + riskPolicy
+        alt citation invalid or high risk with zero citation
+            A-->>U: insufficient_source fallback (template, not model text)
+        else valid
+            A->>D: INSERT messages (citations, model, latency)
+            A-->>U: 200 AssistantMessage (grounded)
+        end
+    end
+    Note over A,L: AI has SELECT-only DB role.<br/>It can only return suggested_actions, never write task state.
+
+%% ============================================================
+%% A.4 通知投递（worker tick）
+%% ============================================================
+sequenceDiagram
+    autonumber
+    participant C as Scheduler 60s tick
+    participant D as PostgreSQL
+    participant Q as quiet-hours / digest
+    participant P as PushSender
+    participant S as Web Push Service
+
+    C->>D: pg_advisory_lock reminder-tick
+    C->>D: SELECT scheduled AND scheduled_at<=now ORDER BY priority LIMIT 200 FOR UPDATE SKIP LOCKED
+    loop each notification
+        C->>Q: resolveSendTime(at, prefs)
+        alt deferred
+            Q-->>C: sendAt future
+            C->>D: UPDATE scheduled_at only
+        else sendable
+            C->>Q: digest check
+            C->>D: INSERT delivery in_app sent + UPDATE status sent
+            opt push_enabled and active subscription
+                C->>D: INSERT delivery web_push pending
+            end
+        end
+    end
+    C->>D: COMMIT per item
+    P->>S: sendNotification batch
+    alt 410 Gone
+        S-->>P: 410
+        P->>D: revoke subscription, delivery revoked
+    else 201
+        S-->>P: 201
+        P->>D: delivery sent
+    end
+    C->>D: pg_advisory_unlock

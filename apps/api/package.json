@@ -1,0 +1,39 @@
+{
+  "name": "@cm/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "ChinaMate 华伴 · 后端业务服务（Express 4 + zod + tsx）",
+  "main": "./src/main.ts",
+  "types": "./src/main.ts",
+  "exports": {
+    ".": {
+      "types": "./src/main.ts",
+      "import": "./src/main.ts",
+      "default": "./src/main.ts"
+    }
+  },
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "start": "tsx src/main.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@cm/contracts": "workspace:*",
+    "@cm/db": "workspace:*",
+    "@cm/rule-engine": "workspace:*",
+    "@cm/task-templates": "workspace:*",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/cookie-parser": "^1.4.9",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^4.17.23",
+    "@types/node": "^22.10.2",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3"
+  }
+}

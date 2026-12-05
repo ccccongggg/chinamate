@@ -1,0 +1,36 @@
+{
+  "name": "china-mate",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ChinaMate 华伴 · 来华国际学生 AI 主动式生活事务助手（pnpm monorepo 根）",
+  "packageManager": "pnpm@12.8.1",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm -r --if-present test",
+    "lint": "pnpm -r --if-present lint",
+    "build": "pnpm -r --if-present build",
+    "dev": "echo \"[china-mate] dev 需分别启动两个应用：pnpm --filter @cm/api dev  &&  pnpm --filter @cm/web dev\"",
+    "db:generate": "pnpm --filter @cm/db db:generate",
+    "db:seed": "pnpm --filter @cm/db seed:config",
+    "check:refs": "tsx scripts/check-source-refs.ts",
+    "check:fields": "tsx scripts/check-field-refs.ts",
+    "check:demo": "tsx scripts/check-demo-fixtures.ts",
+    "restore:tsconfig": "tsx scripts/restore-next-tsconfig.ts",
+    "check:tsconfig": "tsx scripts/restore-next-tsconfig.ts --check",
+    "demo:build": "pnpm --filter @cm/web build",
+    "demo:start": "pnpm --filter @cm/web start",
+    "demo:freshness": "tsx scripts/check-demo-freshness.ts --check",
+    "demo:freshness:ci": "tsx scripts/check-demo-freshness.ts --check --allow-missing",
+    "demo": "pnpm check:demo && tsx scripts/check-demo-freshness.ts --ensure && pnpm demo:start",
+    "eval:ai": "tsx scripts/ai-eval/run.ts",
+    "eval:zhihu": "tsx scripts/zhihu-eval/run.ts",
+    "collect:zhihu": "bash scripts/zhihu-collect/collect.sh && node scripts/zhihu-collect/build-dataset.mjs",
+    "collect:zhihu:merge": "node scripts/zhihu-collect/build-dataset.mjs"
+  },
+  "devDependencies": {
+    "tsx": "^4.20.6"
+  }
+}
