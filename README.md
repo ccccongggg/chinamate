@@ -13,8 +13,8 @@ pnpm demo                     # 无需后端，一条命令看完整前端 → h
 前端默认开启**演示模式**：数据写死在 `apps/web/src/demo/`（全部 `DEMO-ONLY` 标注），
 中英双语、可点击走完整用户路径。详见 `docs/03_项目进度与交接.md` 顶部「早上验收」。
 
-**公网版（不用装环境）**：https://chinamate.app.workbuddy.host/?sharecode=NKRVFSCT6H
-（`sharecode` 不能删；默认英文界面，顶栏可切换中文。发布目录 `deploy/web/` 为部署镜像，不随仓库提交。）
+**公网版（不用装环境）**：https://chinamate.app.workbuddy.host/en?sharecode=NKRVFSCT6H
+（必须带 `sharecode`；用 `/en?...` 这种直达路径，避免根路径 307 重定向时丢参数。默认英文界面，顶栏可切换中文。发布目录 `deploy/web/` 为部署镜像，不随仓库提交。）
 
 ### 全链路开发（前后端）
 
