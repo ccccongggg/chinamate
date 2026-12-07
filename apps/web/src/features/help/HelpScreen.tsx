@@ -24,6 +24,7 @@ import { fallbackSearch, type FallbackReason } from '@/zhihu/fallback';
 import { useProfile, useTask, useUpdateTask } from '@/lib/hooks';
 import { localePath } from '@/i18n/routing';
 import { colors } from '@/ui/theme';
+import { VisualHeader } from '@/ui/VisualHeader';
 import { MessageList } from './MessageList';
 import type { ChatEntry, ChatTextEntry, ChatZhihuDegradedEntry } from './MessageList';
 import { useLocalHistory } from './useLocalHistory';
@@ -100,8 +101,8 @@ function fallbackReasonOf(error: unknown): FallbackReason {
  * 正常路径（服务端成功）**完全不变**，绝不走兜底。
  *
  * `embedded`：同一个组件有两种外壳——
- * - 整页（`/help`，任务深链 `?task=` / `?q=` 用）：自己渲染标题；
- * - 浮窗抽屉（`AssistantOrb`）：标题由抽屉头负责，这里只出内容。
+ * - 整页（`/help`，悬浮按钮 / 任务深链 / 文章提问共用）：自己渲染标题与返回入口；
+ * - 嵌入态（预留给未来复用，例如任务详情内联说明）：只渲染内容。
  * 复用同一个组件而不是复制一份，是为了让「改一处文案 / 改一处护栏展示」在两种形态同时生效。
  */
 export function HelpScreen({ embedded = false }: { embedded?: boolean } = {}) {
@@ -117,6 +118,19 @@ export function HelpScreen({ embedded = false }: { embedded?: boolean } = {}) {
   const taskId = searchParams.get('task') ?? undefined;
   // 深链：`/zh/help?q=...` 直接把问题跑出来，方便分享与评审一键体验。
   const prefill = searchParams.get('q');
+  const fromParam = searchParams.get('from');
+
+  /** 只接受本语言下的站内路径，避免 `from` 被用来做开放跳转。 */
+  const returnHref = useMemo(() => {
+    if (
+      fromParam &&
+      fromParam.startsWith(`/${appLocale}/`) &&
+      !fromParam.startsWith(`/${appLocale}/help`)
+    ) {
+      return fromParam;
+    }
+    return localePath(appLocale, '/home');
+  }, [appLocale, fromParam]);
 
   const [mode, setMode] = useState<AssistantMode>(initialMode);
   const [messages, setMessages] = useState<ChatEntry[]>([]);
@@ -320,16 +334,22 @@ export function HelpScreen({ embedded = false }: { embedded?: boolean } = {}) {
   const showHistoryCard = historyReady && (historySessions.length > 0 || messages.length === 0);
 
   return (
-    <Stack spacing={2}>
+    <Stack spacing={2} className="cm-page-help">
       {embedded ? null : (
-        <header>
-          <Typography variant="h2" component="h1">
-            {t('title')}
-          </Typography>
-          <Typography variant="body2" sx={{ color: colors.muted, mt: 0.5 }}>
-            {t('subtitle')}
-          </Typography>
-        </header>
+        <>
+          <VisualHeader backHref={returnHref} trailing="Demo" />
+          <header>
+            <Typography className="cm-eyebrow" component="p">
+              {t('eyebrow')}
+            </Typography>
+            <Typography variant="h1" component="h1" sx={{ mt: 0.75 }}>
+              {t('title')}
+            </Typography>
+            <Typography variant="body2" sx={{ color: colors.muted, mt: 1 }}>
+              {t('subtitle')}
+            </Typography>
+          </header>
+        </>
       )}
 
       {taskId ? (
@@ -508,21 +528,21 @@ export function HelpScreen({ embedded = false }: { embedded?: boolean } = {}) {
           event.preventDefault();
           void send();
         }}
-        sx={
-          embedded
-            ? {
-                // 浮窗形态：输入区吸底。否则消息一多，用户要滚到底才能打字——
-                // 这是"聊天"和"表单"最容易被忽略的差别。
-                position: 'sticky',
-                bottom: 0,
-                zIndex: 2,
-                backgroundColor: colors.paper,
-                pt: 1,
-                pb: 'calc(8px + env(safe-area-inset-bottom))',
-                boxShadow: `0 -8px 16px ${colors.paper}`,
-              }
-            : undefined
-        }
+        sx={{
+          // 输入区吸底：否则消息一多，用户要一路滚到底才能打字——
+          // 这是「聊天」和「表单」最容易被忽略的差别。
+          position: 'sticky',
+          bottom: 0,
+          zIndex: 2,
+          mx: -2.5,
+          px: 2.5,
+          pt: 1.5,
+          pb: 'calc(10px + env(safe-area-inset-bottom))',
+          backgroundColor: 'rgba(255,255,255,0.78)',
+          backdropFilter: 'blur(18px)',
+          WebkitBackdropFilter: 'blur(18px)',
+          borderTop: '1px solid rgba(22,72,62,0.07)',
+        }}
       >
         <Stack spacing={1}>
           <TextField

@@ -13,8 +13,8 @@ pnpm demo                     # 无需后端，一条命令看完整前端 → h
 前端默认开启**演示模式**：数据写死在 `apps/web/src/demo/`（全部 `DEMO-ONLY` 标注），
 中英双语、可点击走完整用户路径。详见 `docs/03_项目进度与交接.md` 顶部「早上验收」。
 
-**公网版（不用装环境）**：https://chinamate-demo.app.workbuddy.host/?sharecode=JPOYR6BFX6
-（`sharecode` 不能删；打开后点顶栏「中文」切换语言。发布目录 `deploy/web/`，更新方式见交接文档。）
+**公网版（不用装环境）**：https://chinamate.app.workbuddy.host/?sharecode=NKRVFSCT6H
+（`sharecode` 不能删；默认英文界面，顶栏可切换中文。发布目录 `deploy/web/` 为部署镜像，不随仓库提交。）
 
 ### 全链路开发（前后端）
 
@@ -96,3 +96,20 @@ pnpm db:seed           # 写入城市/学校/运营参数种子
 - 城市：北京 / 上海 / 成都（`is_active=false`，未核验不激活）
 - 学校：清华大学 / 复旦大学（`verification_status='unverified'`，官方链接待核验后填入）
 - 知识来源一律 `unverified`：高风险签证类内容无核验记录时 AI 必须降级为 `insufficient_source`
+
+
+## 目录结构
+
+| 路径 | 说明 |
+|---|---|
+| `apps/web` | Next.js 14 前端：4 个一级页 + 8 个二级页，默认英文、可切中文 |
+| `apps/api` | 可选后端（演示模式不依赖） |
+| `packages/contracts` | 前后端共用的 Zod 契约与类型 |
+| `docs/` | 产品说明、架构、交接与验收文档 |
+| `deploy/web` | 公网发布镜像（自包含，不入库） |
+
+## 评估要点
+
+- 检索与判定内核完全确定性、可测试：`apps/web/test` 下 68 个单测（检索 32 + 兜底 30 + 限流 6）。
+- 知乎语料 53 条随仓库快照提交，演示不消耗接口额度、不受网络影响。
+- 每条建议可追溯到知乎原文；高风险问题只复述社区经验并强制附官方入口。

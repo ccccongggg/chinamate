@@ -7,7 +7,6 @@ import CardContent from '@mui/material/CardContent';
 import Skeleton from '@mui/material/Skeleton';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded';
 import ChatBubbleOutlineRoundedIcon from '@mui/icons-material/ChatBubbleOutlineRounded';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
@@ -20,6 +19,7 @@ import { EmptyState } from '@/ui/EmptyState';
 import { SourceCard } from '@/ui/SourceCard';
 import { MetaChip, StatusChip } from '@/ui/StatusChip';
 import { colors } from '@/ui/theme';
+import { VisualHeader } from '@/ui/VisualHeader';
 import { ApplicabilityBlock } from './ApplicabilityBlock';
 import { StatusActions } from './StatusActions';
 import { StepsAndMaterials } from './StepsAndMaterials';
@@ -39,22 +39,11 @@ export function TaskDetailScreen({ taskId }: { taskId: string }) {
 
   const taskQuery = useTask(taskId);
 
-  const backLink = (
-    <Button
-      component={Link}
-      href={localePath(appLocale, '/tasks')}
-      variant="text"
-      size="small"
-      startIcon={<ArrowBackRoundedIcon fontSize="small" />}
-      sx={{ alignSelf: 'flex-start', px: 0.5 }}
-    >
-      {t('back')}
-    </Button>
-  );
+  const backLink = <VisualHeader backHref={localePath(appLocale, '/tasks')} trailing="Demo" />;
 
   if (taskQuery.isLoading) {
     return (
-      <Stack spacing={2} aria-busy="true" aria-label={tCommon('loading')}>
+      <Stack spacing={2} className="cm-page-tasks" aria-busy="true" aria-label={tCommon('loading')}>
         {backLink}
         <Skeleton variant="text" height={40} width="80%" />
         <Skeleton variant="rounded" height={96} />
@@ -67,7 +56,7 @@ export function TaskDetailScreen({ taskId }: { taskId: string }) {
   if (taskQuery.isError) {
     const notFound = isNotFound(taskQuery.error);
     return (
-      <Stack spacing={2}>
+      <Stack spacing={2} className="cm-page-tasks">
         {backLink}
         <EmptyState
           tone={notFound ? 'empty' : 'error'}
@@ -83,7 +72,7 @@ export function TaskDetailScreen({ taskId }: { taskId: string }) {
   const task = taskQuery.data;
   if (!task) {
     return (
-      <Stack spacing={2}>
+      <Stack spacing={2} className="cm-page-tasks">
         {backLink}
         <EmptyState title={t('notFoundTitle')} description={t('notFoundBody')} />
       </Stack>
@@ -98,7 +87,7 @@ export function TaskDetailScreen({ taskId }: { taskId: string }) {
     : tTasks('noDueDate');
 
   return (
-    <Stack spacing={2.5}>
+    <Stack spacing={2.5} className="cm-page-tasks">
       {backLink}
 
       <header>
@@ -118,12 +107,16 @@ export function TaskDetailScreen({ taskId }: { taskId: string }) {
       </header>
 
       <section aria-labelledby="why-title">
-        <Typography variant="h4" component="h2" id="why-title" sx={{ mb: 0.75 }}>
+        <Typography variant="h4" component="h2" id="why-title" sx={{ mb: 1 }}>
           {t('whyTitle')}
         </Typography>
-        <Typography variant="body2" sx={{ color: colors.ink, lineHeight: 1.7 }}>
-          {task.description.trim().length > 0 ? task.description : t('whyFallback')}
-        </Typography>
+        <Card>
+          <CardContent sx={{ p: 2.25, '&:last-child': { pb: 2.25 } }}>
+            <Typography variant="body2" sx={{ color: colors.ink, lineHeight: 1.7 }}>
+              {task.description.trim().length > 0 ? task.description : t('whyFallback')}
+            </Typography>
+          </CardContent>
+        </Card>
       </section>
 
       <ApplicabilityBlock task={task} />

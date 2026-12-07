@@ -6,6 +6,8 @@ import {
   SEARCH_MIN_SCORE,
   containsToken,
   docsForTask,
+  isVagueEnglishQuery,
+  isVagueQuery,
   knownTermWeight,
   queryTokens,
   relevanceFor,
@@ -16,6 +18,26 @@ import {
   topicsForQuestion,
 } from './retrieve';
 import { liveConfig, liveSearch, type LiveHit } from './live';
+import enSummaries from './en-summaries.json';
+
+/** 与客户端共用的英文摘要表：英文模式引用卡片只展示英文，不把中文原文塞给外国人。 */
+const EN_SUMMARIES = enSummaries as Record<string, { title_en: string; summary_en: string }>;
+const CJK_NAME = /[\u4e00-\u9fff]/;
+/** 英文界面不展示中文作者名（外国人也读不了），统一成可核对的通用署名。 */
+function englishAuthor(name: string): string {
+  return CJK_NAME.test(name) ? 'Zhihu user' : name;
+}
+
+/**
+ * 纯问候/寒暄：不该走「查不到」的拒答话术，也不该去检索。
+ * 用户截图里的 `hello` 就掉进了旧文案（2026-12-05 反馈）。
+ */
+const GREETING =
+  /^(?:(?:hi|hello|hey)(?: there)?|good (?:morning|afternoon|evening)|你好|您好|嗨|哈喽|早上好|下午好|晚上好|在吗)[\s!！。,.?？~～]*$/i;
+
+function isGreeting(question: string): boolean {
+  return GREETING.test(question.trim());
+}
 
 /** 实时结果缓存：同一天内重复提问不该重复烧额度（免费档搜索只有 10 次/天）。 */
 const LIVE_CACHE_TTL_MS = 10 * 60 * 1000;
@@ -176,19 +198,23 @@ function officialFor(taskId: string | null | undefined) {
 
 function citationsFrom(
   items: { doc: ZhihuDoc; matched: string[] }[],
+  locale: 'zh' | 'en',
 ): ZhihuCitation[] {
-  return items.map((item, index) => ({
-    doc_id: item.doc.doc_id,
-    n: index + 1,
-    title: item.doc.title,
-    url: item.doc.url,
-    author: item.doc.author,
-    author_headline: item.doc.author_headline,
-    content_type: item.doc.content_type,
-    voteup: item.doc.voteup,
-    snippet: pickSentence(item.doc, item.matched),
-    matched_terms: item.matched,
-  }));
+  return items.map((item, index) => {
+    const en = locale === 'en' ? EN_SUMMARIES[item.doc.doc_id] : undefined;
+    return {
+      doc_id: item.doc.doc_id,
+      n: index + 1,
+      title: en?.title_en ?? item.doc.title,
+      url: item.doc.url,
+      author: en ? englishAuthor(item.doc.author) : item.doc.author,
+      author_headline: en ? '' : item.doc.author_headline,
+      content_type: item.doc.content_type,
+      voteup: item.doc.voteup,
+      snippet: en?.summary_en ?? pickSentence(item.doc, item.matched),
+      matched_terms: item.matched,
+    };
+  });
 }
 
 function buildDraft(
@@ -197,20 +223,38 @@ function buildDraft(
   divergence: Divergence | null,
   locale: 'zh' | 'en',
   hasOfficial: boolean,
+  vagueQuestion: string | null = null,
+  greeting = false,
 ): string {
   const zh = locale === 'zh';
 
   if (mode === 'insufficient_source') {
+    if (greeting) {
+      return zh
+        ? '你好，我是小伴。你想了解来华后的哪件事？比如签证居留、住宿登记、手机卡、银行卡、交通出行、看病就医、打工实习。\n\n直接说一句你的具体情况（所在城市、身份、要办的事和时间）就行。'
+        : "Hi, I'm Xiao Ban. What would you like help with? For example: visa and residence permit, accommodation registration, SIM card, bank account, transport, healthcare, or part-time work.\n\nJust tell me a bit about your situation (your city, status, what you need to do and when).";
+    }
+    /**
+     * 泛词单点输入先**引导用户把话说具体**，而不是把「知识库没有可靠内容」摆在最前面。
+     * 用户反馈（2026-12-05）：问「留学生」时，他需要的是「你想了解哪方面？」的追问，
+     * 不是一句查不到就结束。这里仍不编答案、不硬凑引用，只是把拒答的重心从
+     * 「我没有」改成「你补一句，我就能查」。
+     */
+    if (vagueQuestion !== null) {
+      return zh
+        ? `你这个问题范围有点大，我先不替你猜。你想具体了解「${vagueQuestion}」的哪方面？比如签证居留、住宿登记、手机卡、银行卡、交通出行、看病就医、打工实习。\n\n补一句你的具体情况（所在城市、身份、要办的事和时间），我再按知乎上的真实内容给你带引用的回答；也可以换一个更具体的问法。`
+        : `That is a bit broad for me to answer reliably. What would you like to know about "${vagueQuestion}"? For example: visa and residence permit, accommodation registration, SIM card, bank account, transport, healthcare, or part-time work.\n\nAdd a bit of context (your city, status, what you need to do and when), and I will look it up in the Zhihu knowledge base with citations. You can also ask a more specific question.`;
+    }
     if (!hasOfficial) {
       // 查不到 + 非高风险：只说「不知道」，不往官方渠道引（低风险引了就是误导）。
       return zh
-        ? '知乎知识库里没有能支撑这个问题的可靠内容，我不会替你猜一个答案。\n\n可以换个更具体的问法（比如「临时住宿登记要带什么材料」），或者去「知乎知识」页直接翻原文。'
-        : 'The Zhihu knowledge base has no reliable content for this question, and I will not guess.\n\nTry a more specific question, or browse the originals in the Zhihu KB tab.';
+        ? '这个问题我还没查到能直接回答的内容，也不想替你猜。\n\n可以补充一句具体情况（所在城市、身份、要办的事和时间），或者换一个更具体的问法；也可以去「知乎知识」页翻真实原文。'
+        : "I don't have enough to answer that reliably yet, and I won't guess.\n\nAdd a bit of context (your city, status, what you need to do and when), or ask a more specific question. You can also browse the original posts in the Zhihu KB tab.";
     }
     // 查不到 + 高风险：这类事本来就该走官方渠道，必须把人引过去。
     return zh
-      ? '知乎知识库里没有能支撑这个问题的可靠内容，我不会替你猜一个答案。\n\n这类事情一定要看官方渠道：下方给了对应入口，办理前请以官方页面为准。'
-      : 'The Zhihu knowledge base has no reliable content for this question, and I will not guess.\n\nUse the official channels listed below; the official page always wins.';
+      ? '这个问题我还没查到能直接回答的可靠经验，不会替你猜。\n\n这类事情一定要看官方渠道：下方给了对应入口，办理前请以官方页面为准。'
+      : "I don't have reliable community evidence for this yet, and I won't guess.\n\nUse the official channels listed below; the official page always wins.";
   }
 
   const lines: string[] = [];
@@ -374,6 +418,12 @@ export async function answerZhihuQuestion(input: ComposeInput): Promise<ZhihuAns
   const question = input.question.trim();
   const taskId = input.taskId ?? null;
   const risk = riskLevel(taskId, question);
+  /** 泛词单点输入：拒答文案要走「追问具体诉求」分支（判据见 `isVagueQuery`）。 */
+  const greeting = isGreeting(question);
+  const vagueQuestion =
+    !greeting && (isVagueQuery(queryTokens(question)) || isVagueEnglishQuery(question))
+      ? question
+      : null;
 
   /**
    * 风险主题对齐：这次提问**能引哪些主题**。
@@ -452,7 +502,7 @@ export async function answerZhihuQuestion(input: ComposeInput): Promise<ZhihuAns
 
   // 只引用正文里真正点到的条目：正文写 [1][2][3]，引用卡就必须正好是这三条。
   const top = picked.slice(0, 3);
-  const citations = citationsFrom(top);
+  const citations = citationsFrom(top, input.locale);
   const divergence = detectDivergence(top.map((item) => item.doc), input.locale);
 
   const mode: AnswerMode =
@@ -478,7 +528,15 @@ export async function answerZhihuQuestion(input: ComposeInput): Promise<ZhihuAns
     official = [];
   }
 
-  const draft = buildDraft(mode, citations, divergence, input.locale, official.length > 0);
+  const draft = buildDraft(
+    mode,
+    citations,
+    divergence,
+    input.locale,
+    official.length > 0,
+    mode === 'insufficient_source' ? vagueQuestion : null,
+    greeting,
+  );
 
   // 高风险与「没来源」一律不送模型：护栏不能被改写削弱。
   const polished =
@@ -501,7 +559,11 @@ export async function answerZhihuQuestion(input: ComposeInput): Promise<ZhihuAns
         mode === 'community_experience_only'
           ? 'high_risk_requires_official_source'
           : mode === 'insufficient_source'
-            ? 'no_retrieval_hit'
+            ? greeting
+              ? 'greeting'
+              : vagueQuestion !== null
+                ? 'vague_question'
+                : 'no_retrieval_hit'
             : null,
     },
     stats: {

@@ -105,23 +105,26 @@ export function OnboardingFlow() {
   };
 
   return (
-    <Stack spacing={2.5}>
+    <Stack spacing={2.5} className="cm-page-home">
       <header>
-        <Typography variant="h2" component="h1" sx={{ mb: 1 }}>
+        <Typography className="cm-eyebrow" sx={{ display: 'block', mb: 1 }}>
+          {t('eyebrow')}
+        </Typography>
+        <Typography variant="h1" component="h1" sx={{ mb: 1.25 }}>
           {t('title')}
         </Typography>
-        <Typography variant="body2" sx={{ color: colors.muted }}>
+        <Typography variant="body2" sx={{ color: colors.muted, maxWidth: '34ch' }}>
           {t('intro')}
         </Typography>
       </header>
 
       <Box>
         <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 0.75 }}>
-          <Typography variant="caption" sx={{ color: colors.muted }}>
+          <Typography className="cm-eyebrow" sx={{ fontSize: '0.625rem' }}>
             {t('stepOf', { current: step + 1, total: TOTAL_STEPS })}
           </Typography>
           {hydrated && draftHasContent ? (
-            <Typography variant="caption" sx={{ color: colors.celadon }}>
+            <Typography variant="caption" sx={{ color: colors.celadon, fontWeight: 600 }}>
               {t('draftSaved')}
             </Typography>
           ) : null}
@@ -129,11 +132,17 @@ export function OnboardingFlow() {
         <LinearProgress
           variant="determinate"
           value={((step + 1) / TOTAL_STEPS) * 100}
-          sx={{ height: 6, borderRadius: 999, backgroundColor: colors.border }}
+          sx={{
+            height: 8,
+            borderRadius: 999,
+            backgroundColor: 'rgba(255,255,255,0.72)',
+            boxShadow: 'inset 0 1px 2px rgba(22,72,62,0.08)',
+            '& .MuiLinearProgress-bar': { borderRadius: 999, backgroundColor: colors.celadon },
+          }}
         />
       </Box>
 
-      <Card variant="outlined">
+      <Card>
         <CardContent sx={{ p: 2.5, '&:last-child': { pb: 2.5 } }}>
           {step === 0 ? (
             <Stack spacing={2}>

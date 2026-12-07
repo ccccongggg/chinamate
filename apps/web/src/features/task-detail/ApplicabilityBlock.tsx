@@ -111,7 +111,10 @@ export function ApplicabilityBlock({ task }: { task: TaskDetail }) {
                     {showProfileAction ? (
                       <Button
                         component={Link}
-                        href={localePath(appLocale, '/settings')}
+                        href={localePath(
+                          appLocale,
+                          `/profile?from=${encodeURIComponent(`/${appLocale}/tasks/${task.id}`)}`,
+                        )}
                         size="small"
                         variant="outlined"
                       >

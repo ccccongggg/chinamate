@@ -35,3 +35,12 @@ Thumbs.db
 
 # 提交材料（含个人信息，仅本地留存）
 _submit/
+
+# 本地发布镜像 / 调试快照 / Agent 工作区，不进仓库
+deploy/
+.playwright-cli/
+.stale-builds/
+.workbuddy/
+home.yaml
+s2.yml
+bugfix-after.png

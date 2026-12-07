@@ -23,7 +23,7 @@ import { useDeleteProfile, useProfile, useUpdateProfile } from '@/lib/hooks';
 import { localePath } from '@/i18n/routing';
 import type { AppLocale } from '@/i18n/routing';
 import { colors } from '@/ui/theme';
-import { ProfileForm } from './ProfileForm';
+import { VisualHeader } from '@/ui/VisualHeader';
 import { ReminderPreferences } from './ReminderPreferences';
 
 function Section({
@@ -52,7 +52,7 @@ function Section({
   );
 }
 
-/** 设置页：档案、两个独立语言选择器、提醒偏好、真实隐私入口。 */
+/** 设置页（冻结稿画面 10）：只承载语言、提醒与数据；档案编辑已拆到 `/profile`。 */
 export function SettingsScreen() {
   const t = useTranslations('settings');
   const tCommon = useTranslations('common');
@@ -101,19 +101,16 @@ export function SettingsScreen() {
   };
 
   return (
-    <Stack spacing={2}>
+    <Stack spacing={2} className="cm-page-me">
+      <VisualHeader backHref={localePath(appLocale, '/me')} />
       <header>
-        <Typography variant="h2" component="h1">
+        <Typography variant="h1" component="h1">
           {t('title')}
         </Typography>
         <Typography variant="body2" sx={{ color: colors.muted, mt: 0.5 }}>
           {t('subtitle')}
         </Typography>
       </header>
-
-      <Section title={t('profileTitle')} body={t('profileBody')}>
-        <ProfileForm />
-      </Section>
 
       <Section title={t('languageTitle')} body={t('languageBody')}>
         {profileQuery.isLoading ? (
@@ -180,6 +177,9 @@ export function SettingsScreen() {
             ) : null}
           </Box>
         </Stack>
+        <Typography variant="caption" sx={{ color: colors.muted, display: 'block', mt: 1.5 }}>
+          {t('futureNote')}
+        </Typography>
       </Section>
 
       <Stack direction="row" justifyContent="center" sx={{ pb: 1 }}>

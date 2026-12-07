@@ -8,7 +8,7 @@
  * 正常校验。也就是说：**演示数据与真实数据走同一条校验链**。
  *
  * 写操作（PATCH /tasks、标记已读等）改的是本模块的内存副本，
- * 让队友点按钮时能看到状态真的变了；刷新页面后恢复初始演示态。
+ * 并同步写入 localStorage；刷新页面后按用户裁决保留在本机。
  *
  * 删除方式：删掉本目录，并移除 `lib/fetcher.ts` 顶部的 demo 分支即可。
  */
@@ -47,14 +47,38 @@ type DemoProfileState = {
   done: boolean;
   missing_recommended_fields: string[];
 };
-const state: {
+type DemoState = {
   profile: DemoProfileState;
   tasks: DemoTask[];
   notifications: DemoNotification[];
   settings: Record<string, unknown>;
   conversations: DemoConvState[];
   messages: DemoMessageState[];
-} = {
+};
+
+/** DEMO-ONLY：当前版本按用户裁决把演示数据存在用户手机本地，刷新后保持。 */
+const DEMO_STATE_KEY = 'cm_demo_state_v1';
+
+function loadDemoState(fallback: DemoState): DemoState {
+  if (typeof window === 'undefined') return fallback;
+  try {
+    const raw = window.localStorage.getItem(DEMO_STATE_KEY);
+    if (!raw) return fallback;
+    const saved = JSON.parse(raw) as Partial<DemoState>;
+    return {
+      profile: saved.profile ?? fallback.profile,
+      tasks: saved.tasks ?? fallback.tasks,
+      notifications: saved.notifications ?? fallback.notifications,
+      settings: saved.settings ?? fallback.settings,
+      conversations: saved.conversations ?? fallback.conversations,
+      messages: saved.messages ?? fallback.messages,
+    };
+  } catch {
+    return fallback;
+  }
+}
+
+const initialState: DemoState = {
   profile: clone(demoProfile) as unknown as DemoProfileState,
   tasks: clone(demoTasks) as DemoTask[],
   notifications: clone(demoNotifications) as DemoNotification[],
@@ -85,6 +109,17 @@ const state: {
     }));
   }),
 };
+
+const state: DemoState = loadDemoState(initialState);
+
+function persistDemoState(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(DEMO_STATE_KEY, JSON.stringify(state));
+  } catch {
+    // 隐私模式下 localStorage 不可写：本次会话仍可继续操作，只是刷新后不保留。
+  }
+}
 
 const nowIso = (): string => new Date().toISOString();
 
@@ -277,8 +312,8 @@ function applyTaskAction(item: DemoTask, action: string): void {
 
 const listParam = (url: URL, key: string): string | undefined => url.searchParams.get(key) ?? undefined;
 
-/** DEMO-ONLY：唯一入口。返回 `undefined` 表示未命中，交由真实 fetch。 */
-export function demoRequest(path: string, options: RequestOptions = {}): unknown {
+/** DEMO-ONLY：内存状态上的路由实现。返回 `undefined` 表示未命中，交由真实 fetch。 */
+function demoRequestCore(path: string, options: RequestOptions = {}): unknown {
   const url = new URL(path, 'http://demo.local');
   const pathname = url.pathname;
   const method = options.method ?? 'GET';
@@ -522,4 +557,16 @@ export function demoRequest(path: string, options: RequestOptions = {}): unknown
   }
 
   return undefined;
+}
+
+/**
+ * DEMO-ONLY：唯一入口。
+ * 写操作成功后把整份演示状态写入 localStorage，刷新页面后恢复，
+ * 满足当前版本「数据存在用户手机里」的演示口径。
+ */
+export function demoRequest(path: string, options: RequestOptions = {}): unknown {
+  const payload = demoRequestCore(path, options);
+  const method = options.method ?? 'GET';
+  if (payload !== undefined && method !== 'GET') persistDemoState();
+  return payload;
 }

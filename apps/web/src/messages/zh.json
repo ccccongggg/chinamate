@@ -8,6 +8,7 @@
       "tasks": "我的任务",
       "help": "智能帮助",
       "explore": "探索中国",
+      "me": "我的",
       "settings": "设置",
       "evidence": "知乎知识"
     },
@@ -19,7 +20,13 @@
       "tagline": "陪你把落地这件事办完",
       "open": "和小伴聊聊",
       "close": "关闭",
-      "hint": "有问题问我"
+      "hint": "问华伴",
+      "popTitle": "问问华伴",
+      "popSubtitle": "小伴在这儿",
+      "openChat": "打开对话",
+      "quickVisa": "签证快到期了怎么办？",
+      "quickSim": "下飞机后手机卡怎么办理？",
+      "quickPayment": "外国人怎么开通支付宝？"
     }
   },
   "common": {
@@ -191,7 +198,8 @@
     "draftSaved": "草稿已保存在本机",
     "submitError": "没能保存你的填写内容，内容还在——请重试。",
     "retry": "重新保存",
-    "skipAll": "跳过设置，直接看计划"
+    "skipAll": "跳过设置，直接看计划",
+    "eyebrow": "建档"
   },
   "home": {
     "greeting": "你好",
@@ -237,7 +245,20 @@
     "knowledgeBody": "{docs} 条知乎真实内容、{authors} 位作者，按任务逐条策展。每条都标了作者和赞同数，点开就是原文。",
     "knowledgeMeta": "已索引 {docs} 条 · 采集 {fullDocs} 条 · {topics} 个主题",
     "knowledgeSourceLine": "知识来源：知乎站内内容，可点原文核对。",
-    "knowledgeCta": "打开知乎知识 →"
+    "knowledgeCta": "打开知乎知识 →",
+    "heroEyebrow": "你的抵达计划",
+    "heroGreeting": "早上好，Alex。",
+    "heroSubtitle": "这是你抵达前需要准备的事项。",
+    "arrivalIn": "抵达{city}",
+    "arrivalGeneric": "抵达计划",
+    "daysUntil": "距离抵达还有",
+    "eligibleTasks": "已完成适用任务",
+    "needConfirmation": "待确认",
+    "continueTask": "继续办理：{title}",
+    "continueSubtitle": "从上次进度继续",
+    "viewSteps": "查看步骤",
+    "seeHow": "查看办理方式",
+    "askShort": "问华伴一个问题"
   },
   "tasks": {
     "title": "我的任务",
@@ -272,7 +293,11 @@
     "showExcluded": "显示不适用任务",
     "hideExcluded": "隐藏不适用任务",
     "excludedTitle": "不适用于你",
-    "excludedHint": "保留这些任务，是为了让你看到它们被排除的原因。"
+    "excludedHint": "保留这些任务，是为了让你看到它们被排除的原因。",
+    "openTask": "查看步骤",
+    "seeHow": "查看办理方式",
+    "moreFilters": "更多筛选",
+    "hideFilters": "收起筛选"
   },
   "taskDetail": {
     "back": "全部任务",
@@ -330,11 +355,18 @@
       "confirmApplicableTitle": "确认这项任务适用于你？",
       "confirmApplicableBody": "请先确认你已核对自己情况下的要求。",
       "reasonLabel": "原因（选填）"
-    }
+    },
+    "stepsProgress": "已完成 {done}/{total}",
+    "stepMarkDone": "把第 {index} 步标记为完成",
+    "stepMarkUndone": "取消第 {index} 步的完成状态",
+    "stepDetailHint": "点左侧圆圈可以勾掉这一条。",
+    "stepsAllDone": "全部完成，这一项可以收尾了。",
+    "routeIllustrative": "示意",
+    "routeNote": "演示用示意图，不是逐向导航。"
   },
   "help": {
-    "title": "小伴",
-    "subtitle": "答案来自知乎站内真实内容，带引用与官方入口；找不到就直说，不编。",
+    "title": "问问华伴",
+    "subtitle": "直接问当前步骤，不用重复背景信息。",
     "modeFreeQa": "自由问答",
     "modeFreeQaBody": "关于来华与在中国生活，什么都可以问。",
     "modeTaskAssist": "任务协助",
@@ -386,7 +418,8 @@
     "historyError": "无法加载该对话。",
     "translateNoEngine": "翻译这一版还没接：小伴的回答只来自知乎知识库的检索，没有可靠来源时它宁可说不知道，也不会硬译一段给你。\n\n建议：纯直译可以先用系统翻译；如果这段文字和办事有关（表格、通知、学校消息），切到「自由问答」问「这是什么意思、我要做什么」，我会尽量找到相关经验，并标出对应官方入口。",
     "historyLocalNote": "历史对话保存在这台设备的浏览器里，换设备不会同步。",
-    "groundedHint": "回答会先在知乎知识库里检索，并标出引用与官方入口。"
+    "groundedHint": "回答会先在知乎知识库里检索，并标出引用与官方入口。",
+    "eyebrow": "助手 · 演示"
   },
   "explore": {
     "title": "探索中国",
@@ -407,7 +440,42 @@
     "sourceLink": "来源",
     "relatedTasks": "相关任务",
     "loading": "正在加载内容…",
-    "detailError": "暂时无法加载这篇内容。"
+    "detailError": "暂时无法加载这篇内容。",
+    "quickOrder": "看图点餐",
+    "quickChinese": "学一句中文",
+    "quickTravel": "准备出行",
+    "openScene": "查看场景",
+    "foodEyebrow": "饮食与点餐",
+    "featureCta": "看看菜单",
+    "airportTitle": "从机场到学校",
+    "airportBody": "目的地卡与出行清单",
+    "phraseTitle": "学一句中文",
+    "phraseBody": "按场景整理的常用表达",
+    "illustrativeImage": "示意图片",
+    "cityEyebrow": "城市生活",
+    "cityCardTitle": "没有车也能走遍这座城",
+    "cityCardBody": "共享单车、地铁卡，以及那些让城市变熟悉的日常小事。"
+  },
+  "profile": {
+    "title": "个人资料",
+    "subtitle": "修改关键资料会重新评估适用任务，已完成的记录会被保留。",
+    "backToMe": "返回我的"
+  },
+  "me": {
+    "title": "我的",
+    "editProfile": "查看与编辑资料",
+    "progressTitle": "我的准备进度",
+    "completed": "已完成事项",
+    "needsConfirmation": "待确认事项",
+    "languageAndReminders": "语言与提醒设置",
+    "dataAndPrivacy": "数据与隐私管理",
+    "about": "关于",
+    "aboutBody": "华伴把签证、入境与校园手续整理成一份可解释的计划，每条高风险要求都附官方来源。",
+    "aboutDemo": "当前为演示版：档案、计划与任务为本地示例数据；知乎引用为真实采集内容。",
+    "noName": "你",
+    "arrivalUnknown": "抵达日期未设置",
+    "schoolUnknown": "学校未设置",
+    "cityUnknown": "城市未设置"
   },
   "notifications": {
     "title": "通知",
@@ -435,7 +503,7 @@
     "scheduled": "已计划"
   },
   "settings": {
-    "title": "个人档案与设置",
+    "title": "设置",
     "subtitle": "我们猜得越少，你的计划就越准。",
     "profileTitle": "个人档案",
     "profileBody": "修改抵达日期会重建排期，并同步到首页。",
@@ -502,7 +570,8 @@
     "deleteError": "删除失败，请重试。",
     "noProfileTitle": "还没有档案",
     "noProfileBody": "完成简短设置即可获得计划。",
-    "goToSetup": "去设置"
+    "goToSetup": "去设置",
+    "futureNote": "系统推送、云端同步与第三方授权为未来实现功能。上方本地提醒与本地数据操作当前可用。"
   },
   "push": {
     "notSupported": "此浏览器不支持推送",
@@ -517,7 +586,9 @@
     "mode": {
       "community_grounded": "知乎经验支撑",
       "community_experience_only": "高风险 · 仅社区经验",
-      "insufficient_source": "未找到可靠来源"
+      "insufficient_source": "需要更多信息",
+      "vague_question": "需要你补充信息",
+      "greeting": "问我任何事"
     },
     "risk": {
       "high": "高风险事项",
@@ -528,7 +599,7 @@
     "divergenceTitle": "社区说法不一致",
     "citationsTitle": "引用 {count} 条知乎内容 · 可点开原文",
     "officialTitle": "官方入口（以此为准）",
-    "retrievalMeta": "检索 {retrieved}/{corpus} 条 · {latency}ms · 模型：{llm}",
+    "retrievalMeta": "命中 {retrieved}/{corpus} 条知乎内容 · {latency} 毫秒",
     "liveChip": "实时检索",
     "sectionTitle": "知乎上大家怎么说",
     "sectionNote": "来自知乎站内回答与专栏文章，是别人的经验，不是官方规定；办理前请以官方来源为准。",
@@ -549,7 +620,10 @@
     "degradedReasonNetwork": "网络不可用",
     "degradedReasonServer": "服务暂时出错",
     "degradedReasonRateLimit": "请求过于频繁",
-    "degradedReasonTimeout": "请求超时"
+    "degradedReasonTimeout": "请求超时",
+    "summaryTitle": "知乎上都怎么说",
+    "summaryNote": "AI 归纳自 {count} 条知乎内容，每条要点都带出处。",
+    "sourcesLabel": "出处"
   },
   "evidence": {
     "title": "知乎知识库",
@@ -565,5 +639,48 @@
     "empty": "没有匹配的内容。换个关键词试试。",
     "taskFilterLine": "当前只看「{label}」相关的 {count} 条",
     "taskFilterAll": "看全部"
+  },
+  "articleDetail": {
+    "title": "场景详情",
+    "notFound": "这个场景暂时不可用。",
+    "cityScope": "适用于{city}",
+    "generalScope": "通用内容",
+    "noodleImageAlt": "牛肉面图片示例",
+    "sampleImageNote": "图片为示例；菜名与份量均为样例内容。",
+    "menuTitle": "示例菜单",
+    "chooseTitle": "选择你想了解的",
+    "copyCombo": "复制表达",
+    "learnThis": "学怎么说",
+    "orderPlanned": "拍菜单识别、实时翻译与下单：未来实现功能",
+    "destinationTitle": "目的地卡",
+    "destinationFromProfile": "来自已保存的个人资料",
+    "destinationMissing": "请先在个人资料中填写目标城市或学校，再查看目的地卡。",
+    "transportNote": "地铁、公交和出租车是常见选择。规则与票价会变化，请以当地信息为准。此卡为静态示意，不是路线结果。",
+    "travelPlanned": "定位、地图、路线、附近地点与叫车：未来实现功能",
+    "phraseTitle": "常用表达",
+    "askAboutThis": "就这个场景问华伴",
+    "relatedTasks": "相关任务",
+    "sourceNote": "来源：{source}。打开原文为未来实现功能。",
+    "sourceUnknown": "未提供来源",
+    "updatedAt": "更新于",
+    "relatedTaskFallback": "相关任务"
+  },
+  "lesson": {
+    "title": "学一句中文",
+    "notFound": "这一课暂时不可用。",
+    "playNormal": "听标准读音",
+    "playSlow": "慢速听",
+    "practiceParts": "分句练习",
+    "audioNote": "本地录音待准备。",
+    "planned": "未来实现功能",
+    "copy": "复制表达",
+    "showCard": "放大给对方看",
+    "markLearned": "标记已学会",
+    "learned": "已学会",
+    "previous": "上一句",
+    "next": "下一句",
+    "speechNote": "在线语音合成、录音、语音识别与跟读评分为未来实现功能。文字可随时安静阅读。",
+    "copied": "已复制",
+    "breakdown": "拆开来看"
   }
 }

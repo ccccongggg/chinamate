@@ -155,7 +155,7 @@ export function MessageList({
                   maxWidth: '86%',
                   backgroundColor: colors.celadon,
                   color: '#FFFFFF',
-                  borderRadius: '14px 14px 4px 14px',
+                  borderRadius: '999px',
                   px: 1.75,
                   py: 1.25,
                 }}

@@ -16,7 +16,7 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded';
 import { useLocale } from 'next-intl';
-import { colors } from './theme';
+import { radius } from './theme';
 
 const PATHS_EN = [
   '① Home — countdown, progress, one next step',
@@ -48,18 +48,28 @@ export function DemoBanner() {
   return (
     <Card
       variant="outlined"
-      sx={{ backgroundColor: colors.amberSoft, borderColor: '#EBD3AE', mb: 2 }}
+      sx={{
+        backgroundColor: 'rgba(251, 240, 225, 0.9)',
+        borderColor: '#EBD3AE',
+        mb: 1.75,
+        // ⚠️ sx 里的数字 borderRadius 会被 MUI 乘以 theme.shape.borderRadius(28)：
+        // 写 999 实际算出 27972px，卡片一展开就被裁成椭圆、标题行被 overflow:hidden 切掉。
+        // 所以这里必须给字符串：收起时是胶囊，展开后回到常规卡片圆角。
+        borderRadius: open ? `${radius.card}px` : '999px',
+      }}
     >
-      <CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>
+      <CardContent sx={{ px: 1.75, py: 0.5, '&:last-child': { pb: 0.5 } }}>
         <Stack direction="row" spacing={1} alignItems="center" justifyContent="space-between">
-          <Box sx={{ minWidth: 0 }}>
-            <Typography variant="body2" sx={{ fontWeight: 700, color: '#6B4A18' }}>
-              {zh ? '🧪 演示模式 · 当前为写死的演示数据' : '🧪 Demo mode · showing fixture data'}
-            </Typography>
-            <Typography variant="caption" sx={{ color: '#6B4A18' }}>
-              {zh
-                ? '可点击体验完整用户路径；数据为假，不接入后端。'
-                : 'Everything is clickable for a full walkthrough; data is fake and offline.'}
+          <Box sx={{ minWidth: 0, display: 'flex', alignItems: 'center', gap: 0.75 }}>
+            <Box
+              aria-hidden
+              sx={{ width: 7, height: 7, borderRadius: '50%', backgroundColor: '#C9812F', flexShrink: 0 }}
+            />
+            <Typography
+              variant="caption"
+              sx={{ fontWeight: 600, color: '#6B4A18', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
+            >
+              {zh ? '演示模式 · 数据为样例' : 'Demo mode · sample data'}
             </Typography>
           </Box>
           <Button
@@ -67,7 +77,7 @@ export function DemoBanner() {
             variant="text"
             onClick={() => setOpen((value) => !value)}
             endIcon={<ExpandMoreRoundedIcon sx={{ transform: open ? 'rotate(180deg)' : 'none' }} />}
-            sx={{ flex: '0 0 auto', color: '#6B4A18', minHeight: 36 }}
+            sx={{ flex: '0 0 auto', color: '#6B4A18', minHeight: 32, py: 0.25, fontSize: '0.75rem' }}
             aria-expanded={open}
           >
             {zh ? '用户路径' : 'User path'}
@@ -75,7 +85,7 @@ export function DemoBanner() {
         </Stack>
 
         {open ? (
-          <Box sx={{ mt: 1.25, pt: 1.25, borderTop: '1px solid #EBD3AE' }}>
+          <Box sx={{ mt: 1, pt: 1, mb: 0.75, px: 0.25, borderTop: '1px solid #EBD3AE' }}>
             <Stack spacing={0.5}>
               {paths.map((line) => (
                 <Typography key={line} variant="caption" sx={{ color: '#6B4A18', lineHeight: 1.7 }}>

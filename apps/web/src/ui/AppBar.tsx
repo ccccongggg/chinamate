@@ -1,5 +1,9 @@
 'use client';
 
+import Image from 'next/image';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { useLocale, useTranslations } from 'next-intl';
 import Badge from '@mui/material/Badge';
 import Box from '@mui/material/Box';
 import IconButton from '@mui/material/IconButton';
@@ -7,123 +11,130 @@ import MuiAppBar from '@mui/material/AppBar';
 import Toolbar from '@mui/material/Toolbar';
 import Typography from '@mui/material/Typography';
 import NotificationsNoneRoundedIcon from '@mui/icons-material/NotificationsNoneRounded';
-import PersonOutlineRoundedIcon from '@mui/icons-material/PersonOutlineRounded';
-import Link from 'next/link';
-import { useLocale, useTranslations } from 'next-intl';
 import { useUnreadCount } from '@/lib/hooks';
 import { localePath } from '@/i18n/routing';
-import { LanguageToggle } from './LanguageToggle';
 import { colors } from './theme';
 
-/** 顶部栏：品牌 + 通知铃铛（带真实未读数）+ 设置入口。 */
+/**
+ * 视觉稿顶栏：CM 图标方块 + ChinaMate 字标 + 白色圆形铃铛。
+ * 二级页面隐藏铃铛，把顶部空间让给返回键与页面标题。
+ */
 export function AppBar() {
   const t = useTranslations('app');
   const locale = useLocale();
+  const appLocale = locale === 'zh' ? 'zh' : 'en';
+  const pathname = usePathname() ?? '';
   const unreadQuery = useUnreadCount();
   const unread = unreadQuery.data ?? 0;
+
+  // 只匹配一级页的精确路径；/explore/art_001、/tasks/ut_01 等二级页由 VisualHeader 接管，
+  // 否则会出现「全局顶栏 + 二级页顶栏」两层叠在一起。
+  const primaryPath = new RegExp(`^/(zh|en)/(home|tasks|explore|me)/?$`).test(pathname);
+
+  // 二级页面由 VisualHeader 提供返回/Logo/Demo 顶栏，避免两套顶栏叠在一起。
+  if (!primaryPath) return null;
 
   return (
     <MuiAppBar
       position="fixed"
       elevation={0}
       sx={{
-        backgroundColor: 'rgba(250, 248, 243, 0.92)',
-        backdropFilter: 'blur(10px)',
-        borderBottom: `1px solid ${colors.border}`,
+        position: { xs: 'fixed', md: 'absolute' },
+        top: { xs: 0, md: 30 },
+        left: 0,
+        right: 0,
+        backgroundColor: 'rgba(243, 245, 240, 0.88)',
+        backdropFilter: 'blur(14px)',
+        WebkitBackdropFilter: 'blur(14px)',
         color: colors.ink,
-        // 宽屏：底下的内容列已收成一张卡，顶栏再横贯全屏就是一条突兀的白带。
-        // 这里退成透明，让页面底纹透上来，视觉上只剩品牌与图标浮在卡上方。
-        // （断点写成字面量 media query：sx 的顶层断点键在 MUI v5 里会被当成选择器）
-        '@media (min-width: 900px)': {
-          backgroundColor: 'transparent',
-          backdropFilter: 'none',
-          borderBottom: 'none',
-        },
+        boxShadow: 'none',
+        borderBottom: 'none',
       }}
     >
       <Toolbar
         disableGutters
         sx={{
-          minHeight: 56,
-          // 与 `.cm-app-shell` 的 480 / 560 保持一致，否则顶栏内容会和卡片错位
-          maxWidth: { xs: 480, md: 560 },
+          minHeight: 72,
+          maxWidth: { xs: 480, md: 424 },
           width: '100%',
           mx: 'auto',
-          px: { xs: 2, md: 2.5 },
+          px: { xs: 2.5, md: 2.5 },
           pt: 'env(safe-area-inset-top)',
         }}
       >
         <Box
           component={Link}
-          href={localePath(locale === 'zh' ? 'zh' : 'en', '/home')}
+          href={localePath(appLocale, '/home')}
           sx={{
             display: 'flex',
             alignItems: 'center',
-            gap: 1,
+            gap: 1.25,
             textDecoration: 'none',
             color: 'inherit',
             minHeight: 44,
           }}
         >
           <Box
-            aria-hidden
             sx={{
-              width: 30,
-              height: 30,
-              borderRadius: '9px',
-              backgroundColor: colors.celadon,
-              color: '#FFFFFF',
-              display: 'grid',
-              placeItems: 'center',
-              fontSize: 15,
-              fontWeight: 600,
+              position: 'relative',
+              width: 38,
+              height: 38,
+              borderRadius: '12px',
+              overflow: 'hidden',
+              backgroundColor: '#FFFFFF',
+              border: '1px solid rgba(255,255,255,0.9)',
+              boxShadow: '0 8px 20px rgba(22,72,62,0.12)',
+              flexShrink: 0,
+            }}
+          >
+            <Image
+              src="/assets/cm-logo.png"
+              alt={t('name')}
+              fill
+              sizes="38px"
+              style={{ objectFit: 'contain' }}
+            />
+          </Box>
+          <Typography
+            component="span"
+            sx={{
+              fontFamily: '"DM Sans", "Noto Sans SC", sans-serif',
+              fontSize: '0.9375rem',
+              fontWeight: 700,
               letterSpacing: '-0.02em',
             }}
           >
-            华
-          </Box>
-          <Box sx={{ lineHeight: 1.1 }}>
-            <Typography component="span" sx={{ fontWeight: 600, fontSize: '1rem', letterSpacing: '-0.01em' }}>
-              {t('name')}
-            </Typography>
-            <Typography
-              component="span"
-              sx={{ ml: 0.75, fontSize: '0.8125rem', color: colors.muted }}
-            >
-              {t('nameZh')}
-            </Typography>
-          </Box>
+            {t('name')}
+          </Typography>
         </Box>
 
         <Box sx={{ flex: 1 }} />
 
-        <LanguageToggle />
-
-        <IconButton
-          component={Link}
-          href={localePath(locale === 'zh' ? 'zh' : 'en', '/notifications')}
-          aria-label={
-            unread > 0 ? t('unreadNotifications', { count: unread }) : t('notifications')
-          }
-          sx={{ color: colors.ink }}
-        >
-          <Badge
-            color="secondary"
-            badgeContent={unread > 9 ? '9+' : unread}
-            overlap="circular"
-            invisible={unread === 0}
+        {primaryPath ? (
+          <IconButton
+            component={Link}
+            href={localePath(appLocale, '/notifications')}
+            aria-label={
+              unread > 0 ? t('unreadNotifications', { count: unread }) : t('notifications')
+            }
+            sx={{
+              width: 46,
+              height: 46,
+              backgroundColor: 'rgba(255,255,255,0.82)',
+              border: '1px solid rgba(255,255,255,0.9)',
+              boxShadow: '0 8px 20px rgba(22,72,62,0.10)',
+            }}
           >
-            <NotificationsNoneRoundedIcon />
-          </Badge>
-        </IconButton>
-        <IconButton
-          component={Link}
-          href={localePath(locale === 'zh' ? 'zh' : 'en', '/settings')}
-          aria-label={t('openSettings')}
-          sx={{ color: colors.ink }}
-        >
-          <PersonOutlineRoundedIcon />
-        </IconButton>
+            <Badge
+              color="secondary"
+              badgeContent={unread > 9 ? '9+' : unread}
+              overlap="circular"
+              invisible={unread === 0}
+            >
+              <NotificationsNoneRoundedIcon />
+            </Badge>
+          </IconButton>
+        ) : null}
       </Toolbar>
     </MuiAppBar>
   );

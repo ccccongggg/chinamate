@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -28,6 +28,8 @@ function priorityBucket(score: number): 'high' | 'medium' | 'low' {
 export function TaskListScreen() {
   const t = useTranslations('tasks');
   const tCommon = useTranslations('common');
+  const locale = useLocale();
+  const appLocale = locale === 'zh' ? 'zh' : 'en';
   const searchParams = useSearchParams();
 
   const statusParam = searchParams.get('status');
@@ -57,16 +59,23 @@ export function TaskListScreen() {
 
   const applicable = items.filter((task) => task.applicability !== 'not_applies');
   const excluded = items.filter((task) => task.applicability === 'not_applies');
+  const completedCount = items.filter((task) => task.status === 'completed').length;
+  const needsConfirmation = items.filter((task) => task.status === 'needs_confirmation').length;
   const planMissing = !planQuery.isLoading && !planQuery.isError && planQuery.data === null;
 
   return (
-    <Stack spacing={2}>
+    <Stack spacing={2} className="cm-page-tasks">
       <header>
-        <Typography variant="h2" component="h1">
-          {t('title')}
+        <Typography className="cm-eyebrow" component="p">
+          {appLocale === 'zh' ? '抵达之前' : 'Before you arrive'}
         </Typography>
-        <Typography variant="body2" sx={{ color: colors.muted, mt: 0.5 }}>
-          {t('subtitle')}
+        <Typography variant="h1" component="h1" sx={{ mt: 0.75 }}>
+          {appLocale === 'zh' ? '我的任务' : 'My tasks'}
+        </Typography>
+        <Typography variant="body2" sx={{ color: colors.muted, mt: 1 }}>
+          {appLocale === 'zh'
+            ? `${completedCount} 已完成 · ${needsConfirmation} 待确认`
+            : `${completedCount} complete · ${needsConfirmation} need confirmation`}
         </Typography>
       </header>
 

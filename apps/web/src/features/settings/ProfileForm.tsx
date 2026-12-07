@@ -38,7 +38,7 @@ const EMPTY_FORM: FormState = {
 };
 
 /** 档案编辑：抵达日期变更会触发计划重算，首页/列表随 query 失效同步。 */
-export function ProfileForm() {
+export function ProfileForm({ onSaved }: { onSaved?: () => void } = {}) {
   const t = useTranslations('settings');
   const tCommon = useTranslations('common');
   const tStudy = useTranslations('onboarding.studyLevels');
@@ -114,11 +114,15 @@ export function ProfileForm() {
     const onlyVersion = Object.keys(patch).filter((key) => key !== 'expected_version').length === 0;
     if (onlyVersion) {
       setSaved(true);
+      onSaved?.();
       return;
     }
 
     updateProfile.mutate(patch, {
-      onSuccess: () => setSaved(true),
+      onSuccess: () => {
+        setSaved(true);
+        onSaved?.();
+      },
       onError: (error) => {
         if (error instanceof ApiClientError && error.code === 'CONFLICT') {
           setErrorKind('conflict');

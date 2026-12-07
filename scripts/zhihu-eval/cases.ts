@@ -474,6 +474,7 @@ export const EVAL_CASES: EvalCase[] = [
     intent: '英文链路的答案叙述必须是英文（引用卡里的原文摘录可保留中文），且必须真的答得上',
     assertions: [
       { kind: 'answer_language', locale: 'en' },
+      { kind: 'answer_no_cjk' },
       { kind: 'answer_mode', expected: 'community_grounded' },
       { kind: 'citations', min: 1 },
       // 中间量：英文提问也必须命中语料实义词（sim / mobile / card …）。
@@ -726,6 +727,120 @@ export const EVAL_CASES: EvalCase[] = [
       // 召回的必须是**交通**主题的内容，而不是被泛词带偏的其它主题。
       { kind: 'citation_topics_cover', topics: ['transport'] },
       { kind: 'risk_level', expected: 'low' },
+    ],
+  },
+  {
+    id: 'zh-vague-generic-01',
+    question: '留学生',
+    locale: 'zh',
+    intent:
+      'P1-12 泛词单点召回：只问「留学生」时，「留学」「学生」两个高 df 低纯度词' +
+      '100% 覆盖所有兼职文档，按 IDF 排前三全是兼职内容。' +
+      '期望检索层返回 0 条，compose 走拒答并请用户补充具体事项。',
+    assertions: [
+      { kind: 'answer_mode', expected: 'insufficient_source' },
+      { kind: 'citations', max: 0 },
+      { kind: 'official_entry_points', max: 0 },
+      { kind: 'answer_requires', pattern: '哪方面', label: '拒答必须先追问具体诉求' },
+      { kind: 'answer_requires', pattern: '更具体的问法', label: '拒答必须给出换问法的出口' },
+      {
+        kind: 'answer_forbids',
+        pattern: '没有能支撑这个问题的可靠内容',
+        label: '不许把「知识库没有可靠内容」摆在最前面',
+      },
+    ],
+  },
+  {
+    id: 'zh-vague-generic-02',
+    question: '外国人',
+    locale: 'zh',
+    intent:
+      'P1-12 同上：泛词「外国人」曾经把三条住宿登记内容顶到前面。' +
+      '与上一条一起钉住「全泛词 + 无未登录词 → 拒答」这条判据。',
+    assertions: [
+      { kind: 'answer_mode', expected: 'insufficient_source' },
+      { kind: 'citations', max: 0 },
+      { kind: 'official_entry_points', max: 0 },
+      { kind: 'answer_requires', pattern: '哪方面', label: '拒答必须先追问具体诉求' },
+      { kind: 'answer_requires', pattern: '更具体的问法', label: '拒答必须给出换问法的出口' },
+      {
+        kind: 'answer_forbids',
+        pattern: '没有能支撑这个问题的可靠内容',
+        label: '不许把「知识库没有可靠内容」摆在最前面',
+      },
+    ],
+  },
+  {
+    id: 'en-vague-generic-01',
+    question: 'international students',
+    locale: 'en',
+    intent:
+      '英文泛词单点输入：语料几乎全是中文，英文泛词 df=0，' +
+      '旧行为会按词面命中中文片段，给外国人返回中文引用。必须走英文追问分支。',
+    assertions: [
+      { kind: 'answer_mode', expected: 'insufficient_source' },
+      { kind: 'citations', max: 0 },
+      { kind: 'official_entry_points', max: 0 },
+      { kind: 'answer_requires', pattern: 'What would you like to know', label: '英文引导式追问必须出现' },
+      { kind: 'answer_requires', pattern: 'For example', label: '必须给出具体方向' },
+      {
+        kind: 'answer_forbids',
+        pattern: 'Here is what Zhihu users actually say',
+        label: '不许用中文引用糊弄英文泛问',
+      },
+    ],
+  },
+  {
+    id: 'en-vague-generic-02',
+    question: 'foreigners in China',
+    locale: 'en',
+    intent: '英文泛词同族用例：钉住闭类词判定，避免「foreigners in China」召回住宿登记中文片段。',
+    assertions: [
+      { kind: 'answer_mode', expected: 'insufficient_source' },
+      { kind: 'citations', max: 0 },
+      { kind: 'official_entry_points', max: 0 },
+      { kind: 'answer_requires', pattern: 'What would you like to know', label: '英文引导式追问必须出现' },
+      {
+        kind: 'answer_forbids',
+        pattern: 'Here is what Zhihu users actually say',
+        label: '不许用中文引用糊弄英文泛问',
+      },
+    ],
+  },
+  {
+    id: 'en-greeting-01',
+    question: 'hello',
+    locale: 'en',
+    intent:
+      '纯问候不该掉进「知识库没有可靠内容」的旧拒答。用户截图实测：hello → 旧文案。' +
+      '期望友好回应 + 引导用户说具体想了解什么，0 引用。',
+    assertions: [
+      { kind: 'answer_mode', expected: 'insufficient_source' },
+      { kind: 'citations', max: 0 },
+      { kind: 'official_entry_points', max: 0 },
+      { kind: 'answer_requires', pattern: 'What would you like help with', label: '问候必须引导用户提具体问题' },
+      {
+        kind: 'answer_forbids',
+        pattern: 'no reliable content|No reliable source',
+        label: '问候不许用「查不到」的旧话术',
+      },
+    ],
+  },
+  {
+    id: 'zh-greeting-01',
+    question: '你好',
+    locale: 'zh',
+    intent: '中文问候同族用例：友好回应 + 引导具体诉求，不许把「知识库没有」当主语。',
+    assertions: [
+      { kind: 'answer_mode', expected: 'insufficient_source' },
+      { kind: 'citations', max: 0 },
+      { kind: 'official_entry_points', max: 0 },
+      { kind: 'answer_requires', pattern: '你想了解', label: '问候必须引导用户提具体问题' },
+      {
+        kind: 'answer_forbids',
+        pattern: '没有能支撑这个问题的可靠内容|未找到可靠来源',
+        label: '问候不许用「查不到」的旧话术',
+      },
     ],
   },
 ];

@@ -1,15 +1,24 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&family=Noto+Sans+SC:wght@400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --cm-paper: #faf8f3;
+  --cm-paper: #f3f5f0;
+  --cm-paper-glass: rgba(243, 245, 240, 0.92);
   --cm-ink: #1b1a17;
-  --cm-celadon: #0f5b4e;
+  --cm-celadon: #16483e;
+  --cm-celadon-soft: #e6ede8;
+  --cm-mint: #dcefe6;
+  --cm-lavender: #e9e6f7;
+  --cm-peach: #f7e7cd;
   --cm-amber: #c9812f;
-  --cm-border: #e8e3d9;
+  --cm-border: rgba(22, 72, 62, 0.12);
+  --cm-card: rgba(255, 255, 255, 0.78);
+  --cm-card-solid: #ffffff;
+  --cm-display: 'DM Serif Display', Georgia, 'Times New Roman', serif;
+  --cm-body: 'DM Sans', 'Noto Sans SC', system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
 html {
@@ -20,11 +29,11 @@ body {
   margin: 0;
   background-color: var(--cm-paper);
   color: var(--cm-ink);
+  font-family: var(--cm-body);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
-/* 移动端输入框字号小于 16px 会触发 iOS 自动缩放，这里统一兜底。 */
 input,
 textarea,
 select {
@@ -40,50 +49,221 @@ a {
   outline-offset: 2px;
 }
 
-/**
- * 应用外壳 —— 移动优先，宽屏收成一张「应用卡」。
- *
- * 为什么用 CSS 类而不是 inline style：宽屏适配本质是媒体查询，
- * 而 `<main style={...}>` 里的 inline 值会盖掉一切响应式规则（只能靠 `!important` 抢回来）。
- * 把断点集中在这一处，也顺手让顶栏 / 底栏 / 浮窗三处的 560px 只有一个来源。
- *
- * ≥900px 的取舍：内容列 480 → 560 并居中成卡，
- * 顶栏不再横贯全屏白条、底栏改浮动胶囊，两侧留白用极淡的 celadon/amber 光斑补上，
- * 否则 1440px 屏幕上就是「一条窄带 + 两片死白」。
- */
+/* --------------------------------------------------------------------------
+ * 视觉稿背景：按页面给整屏柔和渐变，不靠单一纯色撑全场。
+ * ------------------------------------------------------------------------ */
 .cm-app-bg {
   min-height: 100dvh;
-  background-color: var(--cm-paper);
-  /* 关键：阻止子元素（.cm-app-shell 的 margin 72/92）把外边距"折叠"到这一层，
-     否则整个外壳会被顶下 72px，顶部露出一条 body 底色，看起来像顶栏下有一条硬边。 */
   display: flow-root;
+  background: linear-gradient(180deg, var(--cm-mint) 0%, #eef2eb 48%, var(--cm-paper) 100%);
+}
+
+/* 手机外框（桌面）：舞台负责背景，设备负责边框，screen 负责圆角裁剪。 */
+.cm-stage {
+  min-height: 100dvh;
+  background: transparent;
+}
+
+.cm-device {
+  min-height: 100dvh;
+  background: transparent;
+}
+
+.cm-screen {
+  position: relative;
+  min-height: 100dvh;
+}
+
+.cm-scroll {
+  min-height: 100dvh;
+}
+
+.cm-statusbar {
+  display: none;
+}
+
+/* 顶部导航进度：点击站内链接立刻出现，路径变化后收起。 */
+.cm-route-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 1300;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+.cm-route-bar[data-pending='1'] {
+  opacity: 1;
+}
+
+.cm-route-bar-fill {
+  width: 40%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(22, 72, 62, 0), var(--cm-celadon), rgba(22, 72, 62, 0.2));
+}
+
+.cm-route-bar[data-pending='1'] .cm-route-bar-fill {
+  animation: cmRouteBar 900ms ease-in-out infinite;
+}
+
+@keyframes cmRouteBar {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(320%);
+  }
+}
+
+.cm-app-bg:has(.cm-page-explore) {
+  background: linear-gradient(180deg, var(--cm-peach) 0%, #f6f0e5 34%, var(--cm-mint) 100%);
+}
+
+.cm-app-bg:has(.cm-page-help) {
+  background: linear-gradient(180deg, var(--cm-mint) 0%, #e8efe8 46%, var(--cm-lavender) 100%);
+}
+
+.cm-app-bg:has(.cm-page-chinese) {
+  background: linear-gradient(180deg, var(--cm-lavender) 0%, #f0eef8 46%, var(--cm-mint) 100%);
+}
+
+.cm-app-bg:has(.cm-page-tasks) {
+  background: linear-gradient(180deg, #e7f0ea 0%, #f3f5f0 62%, var(--cm-peach) 100%);
+}
+
+.cm-app-bg:has(.cm-page-me) {
+  background: linear-gradient(180deg, var(--cm-lavender) 0%, #f2f0f7 42%, var(--cm-mint) 100%);
 }
 
 .cm-app-shell {
   width: 100%;
   max-width: 480px;
   margin: 0 auto;
-  padding: calc(56px + env(safe-area-inset-top) + 12px) 16px
-    calc(76px + env(safe-area-inset-bottom));
+  padding: calc(88px + env(safe-area-inset-top)) 20px calc(120px + env(safe-area-inset-bottom));
+}
+
+.cm-display {
+  font-family: var(--cm-display);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+.cm-eyebrow {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cm-celadon);
+}
+
+.cm-soft-card {
+  border: 1px solid rgba(255, 255, 255, 0.86);
+  border-radius: 28px;
+  background: var(--cm-card);
+  box-shadow: 0 16px 40px rgba(22, 72, 62, 0.08);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.cm-pill-button {
+  border-radius: 999px !important;
+  min-height: 48px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em !important;
 }
 
 @media (min-width: 900px) {
-  .cm-app-bg {
-    background-image:
-      radial-gradient(900px 420px at 18% 0%, rgba(15, 91, 78, 0.06), transparent 70%),
-      radial-gradient(760px 380px at 88% 8%, rgba(201, 129, 47, 0.07), transparent 72%);
-    background-repeat: no-repeat;
+  .cm-stage {
+    height: 100dvh;
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 0;
+    overflow: hidden;
+    background:
+      radial-gradient(680px 420px at 22% 12%, rgba(220, 239, 230, 0.9), transparent 68%),
+      radial-gradient(620px 400px at 82% 78%, rgba(233, 230, 247, 0.85), transparent 70%),
+      linear-gradient(160deg, #f6f8f3 0%, #eef1ec 50%, #f4f1ea 100%);
+  }
+
+  .cm-device {
+    position: relative;
+    width: 448px;
+    height: min(840px, calc(100dvh - 40px));
+    min-height: 0;
+    padding: 12px;
+    border-radius: 58px;
+    background: linear-gradient(155deg, #33352f 0%, #171a17 55%, #262922 100%);
+    box-shadow:
+      0 44px 90px rgba(15, 45, 38, 0.28),
+      0 12px 28px rgba(15, 45, 38, 0.18),
+      inset 0 0 0 2px rgba(255, 255, 255, 0.08);
+  }
+
+  .cm-screen {
+    position: relative;
+    height: 100%;
+    min-height: 0;
+    border-radius: 46px;
+    overflow: hidden;
+    background: var(--cm-paper);
+  }
+
+  .cm-scroll {
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+
+  .cm-scroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  .cm-statusbar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 30px;
+    z-index: 1250;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 26px;
+    color: var(--cm-ink);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    pointer-events: none;
+    background: rgba(243, 245, 240, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .cm-statusbar-icons {
+    display: flex;
+    align-items: center;
+    gap: 5px;
   }
 
   .cm-app-shell {
-    max-width: 560px;
-    margin: 72px auto 92px;
-    /* 72 + 92 = 164：让卡片在短内容时也刚好撑满一屏，不留半截卡片 */
-    min-height: calc(100dvh - 164px);
-    padding: 20px 20px 28px;
-    border: 1px solid var(--cm-border);
-    border-radius: 20px;
-    box-shadow: 0 18px 40px rgba(27, 26, 23, 0.06);
+    max-width: 100%;
+    padding-top: calc(88px + 30px);
+  }
+}
+
+@media (min-width: 900px) {
+  .cm-app-shell {
+    margin: 0 auto;
+    min-height: 100%;
   }
 }
 
@@ -97,5 +277,21 @@ a {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* 二级页自带吸顶顶栏（.cm-visual-header），不需要为全局顶栏预留 118px 空档。 */
+.cm-app-shell:has(.cm-visual-header) {
+  padding-top: calc(10px + env(safe-area-inset-top));
+}
+
+/* 对话页没有底栏，取消为底栏预留的 120px，输入区才能贴到屏幕底部。 */
+.cm-app-shell:has(.cm-page-help) {
+  padding-bottom: calc(10px + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 900px) {
+  .cm-app-shell:has(.cm-visual-header) {
+    padding-top: 42px;
   }
 }

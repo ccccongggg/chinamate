@@ -11,6 +11,8 @@ export const routing = defineRouting({
   defaultLocale,
   // 始终带语言前缀，避免同一内容出现两个可索引 URL。
   localePrefix: 'always',
+  // 产品面向外国人：默认英文，不按浏览器 Accept-Language 自动切中文。
+  localeDetection: false,
 });
 
 /** 运行时守卫：路径参数可能来自用户输入。 */

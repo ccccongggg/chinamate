@@ -1,4 +1,5 @@
 import index from './index.json';
+import enSummaries from './en-summaries.json';
 import type { ZhihuDocIndex } from './types';
 
 /**
@@ -6,7 +7,16 @@ import type { ZhihuDocIndex } from './types';
  * 全文检索在服务端 `/api/ask` 里做。
  */
 
-export const CLIENT_DOCS = index.docs as unknown as ZhihuDocIndex[];
+/**
+ * 英文阅读层：53 条语料的英文标题/摘要预生成后随包发布。
+ * 英文界面只展示摘要，不把中文原文推给看不懂的外国人；中文界面仍用原字段。
+ */
+const EN_SUMMARIES = enSummaries as Record<string, { title_en: string; summary_en: string }>;
+
+export const CLIENT_DOCS = (index.docs as unknown as ZhihuDocIndex[]).map((doc) => ({
+  ...doc,
+  ...(EN_SUMMARIES[doc.doc_id] ?? {}),
+}));
 
 export const CLIENT_TOPICS = index.topics as Record<
   string,

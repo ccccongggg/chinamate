@@ -17,6 +17,7 @@ import { localePath } from '@/i18n/routing';
 import type { AppLocale } from '@/i18n/routing';
 import { ZhihuCard } from '@/ui/ZhihuCard';
 import { colors } from '@/ui/theme';
+import { VisualHeader } from '@/ui/VisualHeader';
 import { CLIENT_DOCS, CLIENT_META, CLIENT_STATS, CLIENT_TOPICS, filterDocs, topicLabel } from '@/zhihu/browser';
 import { TASK_KNOWLEDGE_BY_ID } from '@/zhihu/curation';
 import { toKnowledgeTaskId } from '@/zhihu/task-id';
@@ -55,9 +56,10 @@ export function EvidenceScreen() {
   const collectedOn = CLIENT_META.generated_at.slice(0, 10);
 
   return (
-    <Stack spacing={2}>
+    <Stack spacing={2} className="cm-page-help">
+      <VisualHeader backHref={localePath(locale, '/home')} trailing="Demo" />
       <header>
-        <Typography variant="h2" component="h1">
+        <Typography variant="h1" component="h1">
           {t('title')}
         </Typography>
         <Typography variant="body2" sx={{ color: colors.muted, mt: 0.5 }}>
@@ -178,13 +180,14 @@ export function EvidenceScreen() {
               key={doc.doc_id}
               item={{
                 doc_id: doc.doc_id,
-                title: doc.title,
+                title: zh ? doc.title : (doc.title_en ?? doc.title),
                 url: doc.url,
-                author: doc.author,
-                author_headline: doc.author_headline,
+                author: zh || !/[\u4e00-\u9fff]/.test(doc.author) ? doc.author : 'Zhihu user',
+                // 英文界面不展示中文作者简介；作者名本身是专有名词，拉丁名保留。
+                author_headline: zh ? doc.author_headline : '',
                 content_type: doc.content_type,
                 voteup: doc.voteup,
-                snippet: doc.excerpt,
+                snippet: zh ? doc.excerpt : (doc.summary_en ?? doc.excerpt),
               }}
             />
           ))}

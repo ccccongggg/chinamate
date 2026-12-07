@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
       'An AI companion for international students arriving in China — explainable plans with official sources.',
     start_url: '/en/home',
     display: 'standalone',
-    background_color: '#FAF8F3',
-    theme_color: '#0F5B4E',
+    background_color: '#F3F5F0',
+    theme_color: '#16483E',
     orientation: 'portrait',
     icons: [
       {

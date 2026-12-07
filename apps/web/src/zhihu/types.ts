@@ -38,6 +38,9 @@ export interface ZhihuDocIndex {
   created_at: string | null;
   relevance: number;
   excerpt: string;
+  /** 预生成的英文标题/摘要：英文界面用它替代中文原文，离线随包发布。 */
+  title_en?: string;
+  summary_en?: string;
 }
 
 /** 引用：一条可点开的知乎原文 + 命中片段。 */

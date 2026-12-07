@@ -20,8 +20,11 @@ import {
   boostRatio,
   containsToken,
   hitTopics,
+  isVagueEnglishQuery,
+  isVagueQuery,
   knownTermWeight,
   queryTokens,
+  relevanceFor,
   search,
   tokenize,
   topicAffinity,
@@ -298,5 +301,56 @@ describe('search', () => {
      */
     expect(HIT_TOPIC_MIN_RATIO).toBe(0.25);
     expect(HIT_TOPIC_MIN_PURITY).toBe(0.35);
+  });
+});
+
+describe('泛词单点召回闸门（P1-12）', () => {
+  it('只有一个泛词、没有未登录词时判为 vague', () => {
+    for (const question of ['留学生', '外国人']) {
+      const tokens = queryTokens(question);
+      expect(tokens.length, question).toBeGreaterThan(0);
+      expect(isVagueQuery(tokens), question).toBe(true);
+    }
+  });
+
+  it('泛词问题一条都不召回（三字兜底也不许把它救回来）', () => {
+    expect(search('留学生')).toEqual([]);
+    expect(search('外国人')).toEqual([]);
+  });
+
+  it('有未登录词的具体提问不许被误杀', () => {
+    for (const question of [
+      '学生签证到期怎么续',
+      '外国人看病要带什么材料',
+      '办手机卡和银行卡要注意什么',
+    ]) {
+      expect(isVagueQuery(queryTokens(question)), question).toBe(false);
+      expect(search(question).length, question).toBeGreaterThan(0);
+    }
+  });
+
+  it('专属于某一主题的词（即使 df 不低）不是泛词', () => {
+    // 住宿/宿登/登记 的 df 都在 25% 上下，但主题纯度 0.50~0.67。
+    expect(isVagueQuery(queryTokens('住宿登记'))).toBe(false);
+    expect(search('住宿登记').length).toBeGreaterThan(0);
+    expect(isVagueQuery(queryTokens('兼职'))).toBe(false);
+  });
+
+  it('任务态打分与检索层同口径：泛词问题不给策展文档凑引用', () => {
+    const doc = search('兼职')[0]?.doc;
+    if (!doc) throw new Error('语料里应当有兼职主题文档');
+    const result = relevanceFor('留学生', doc);
+    expect(result.score).toBe(0);
+    expect(result.matched).toEqual([]);
+  });
+
+  it('英文泛词闭类判定：泛指的人和地点算泛词，具体事务不算', () => {
+    for (const question of ['international students', 'foreigners in China']) {
+      expect(isVagueEnglishQuery(question), question).toBe(true);
+      expect(search(question), question).toEqual([]);
+    }
+    for (const question of ['How can I get a Chinese SIM card?', 'where can I buy a second-hand bicycle']) {
+      expect(isVagueEnglishQuery(question), question).toBe(false);
+    }
   });
 });

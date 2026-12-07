@@ -421,6 +421,113 @@ export const SEARCH_MIN_SCORE = 3.2;
 export const MIN_COVERAGE = 0.3;
 
 /* ------------------------------------------------------------------ *
+ * 泛词单点召回闸门（P1-12）
+ * ------------------------------------------------------------------ */
+
+/**
+ * 泛词的文档频率下限（占检索集的比例）。
+ *
+ * 「外国」「学生」「中国」这类词在知乎语料里几乎每篇都有，IDF 低但**仍够越过
+ * 覆盖率与最低分门槛**：问「留学生」时「留学」「学生」两个词 100% 覆盖所有
+ * 兼职文档，于是三条引用全是兼职；问「外国人」则全是住宿登记。
+ * 25% 是实测分界：签证(15/53)、学生(21/53)、外国(39/53) 都在线上，
+ * 手机(12/53)、行卡(10/53)、看病(6/53) 都在线下。
+ */
+export const GENERIC_DF_RATIO = 0.25;
+
+/**
+ * 泛词的主题纯度上限。
+ *
+ * 光看 df 会把「住宿」「宿登」「登记」也判成泛词（16~14/53），但它们
+ * 在 accommodation_registration 的纯度是 0.50~0.67——用户问的就是这件事，
+ * 该答。加上纯度上限后，只有「到处都出现、又不专属于任何一个主题」的词
+ * 才算泛词：外国 0.21 / 学生 0.33 / 留学 0.38 / 签证 0.27 / 护照 0.23。
+ */
+export const GENERIC_TOPIC_PURITY_CEILING = 0.4;
+
+/** 这个词是不是「高 df + 低主题专属度」的泛词。 */
+export function isGenericToken(token: string): boolean {
+  const df = documentFrequency().get(token);
+  if (df === undefined) return false; // 语料里没有 = 不是语料泛词
+  if (df / CORPUS.length < GENERIC_DF_RATIO) return false;
+  for (const topic of ALL_TOPICS) {
+    if (maxTopicPurity([token], topic) >= GENERIC_TOPIC_PURITY_CEILING) return false;
+  }
+  return true;
+}
+
+/**
+ * 只有一个泛词、没有具体诉求的输入（「留学生」「外国人」）。
+ *
+ * 判据：语料已知词**全部**是泛词，且提问里**没有**语料未登录词。
+ * 后一条是关键：`学生签证到期怎么续` 的分词里 `证到`/`期怎`/`么续`
+ * 在语料中 df=0，它们留在覆盖率分母里正是「用户在问一件具体的事」的信号；
+ * 而 `留学生` 的两个词都命中、且都泛 → 检索层返回 0 条，交给 compose 走
+ * 「查不到 + 请换更具体的问法」的拒答文案。
+ *
+ * ⚠️ 不要改成「只要全是泛词就拒答」：`学生签证到期怎么续` 的已知词
+ * 学生(0.33)/签证(0.27) 也都低于纯度上限，会把它一起误杀（评估集
+ * `zh-visa-renew-01` 变红）。也不要放宽碎片判定来解这个问题——
+ * 那条路会把「问签证 → 引用银行账户」的老 bug 放出来（见 §5.9 的教训）。
+ */
+export function isVagueQuery(tokens: string[]): boolean {
+  const known = tokens.filter((token) => knownTermWeight(token) !== null);
+  if (known.length === 0) return false; // 完全没有语料信号，交给既有门槛处理
+  if (known.length !== tokens.length) return false; // 有未登录词 = 具体诉求
+  return known.every((token) => isGenericToken(token));
+}
+
+/**
+ * 英文泛词闭类表。
+ *
+ * 中文泛词可以用 df/主题纯度统计，英文提问不行：语料几乎全是中文，
+ * `international` / `students` 在语料里 df=0，`isVagueQuery` 会因为
+ * 「没有语料已知词」直接放行 → 服务端按词面命中中文片段，给外国人返回中文引用。
+ * 所以英文路径用**闭类词**判定：只有整句都是「人/地点/泛指」时才算泛问。
+ *
+ * 闭类之外的词（sim / bank / visa / bicycle / weather …）一律不算泛词，
+ * 原有的跑题闸门照常工作。
+ */
+const ENGLISH_GENERIC_TERMS = new Set([
+  'international',
+  'student',
+  'students',
+  'foreigner',
+  'foreigners',
+  'foreign',
+  'expat',
+  'expats',
+  'china',
+  'chinese',
+  'people',
+  'person',
+  'arrival',
+  'arrive',
+  'living',
+  'life',
+  'newcomer',
+  'newcomers',
+  'here',
+  'there',
+  'help',
+  'question',
+  'anything',
+  'something',
+  'things',
+  'stuff',
+  'want',
+  'need',
+  'know',
+  'tell',
+]);
+
+/** 英文泛词单点输入（「international students」「foreigners in China」）。 */
+export function isVagueEnglishQuery(question: string): boolean {
+  const words = tokenize(question);
+  return words.length > 0 && words.every((word) => ENGLISH_GENERIC_TERMS.has(word));
+}
+
+/* ------------------------------------------------------------------ *
  * 主题亲和度：回答「讲的是不是这件事」
  * ------------------------------------------------------------------ */
 
@@ -678,7 +785,11 @@ export function search(
   query: string,
   options: SearchOptions = {},
 ): SearchHit[] {
-  const hits = searchByTokens(queryTokens(query), options);
+  // 先挡泛词，再决定要不要走三字组合兜底——否则兜底会把同一个泛词
+  // 换一种切法重新召回兼职/住宿登记内容。
+  const tokens = queryTokens(query);
+  if (isVagueQuery(tokens) || isVagueEnglishQuery(query)) return [];
+  const hits = searchByTokens(tokens, options);
   if (hits.length > 0) return hits;
   // 兜底重试：二元组一条都没召回，才试三字组合。
   const grams = trigramTokens(query);
@@ -706,6 +817,9 @@ function searchByTokens(
   requireTitleHit = false,
 ): SearchHit[] {
   if (tokens.length === 0) return [];
+  // 泛词单点输入（留学生/外国人）没有具体诉求：一条都不召回，
+  // 让 compose 走「我不会猜 + 换个更具体的问法」的拒答路径。
+  if (isVagueQuery(tokens)) return [];
   const minScore = options.minScore ?? SEARCH_MIN_SCORE;
   const minCoverage = options.minCoverage ?? MIN_COVERAGE;
   const allowed = options.allowedTopics;
@@ -777,8 +891,16 @@ export function relevanceFor(
   query: string,
   doc: ZhihuDoc,
 ): { score: number; coverage: number; matched: string[]; coreHit: number; coreTerms: string[] } {
+  /**
+   * 与 `searchByTokens` 同口径（三字兜底那条「检索能召回、任务态拿不到」的教训）：
+   * 泛词单点输入在任务态也不许靠策展列表硬凑出引用。
+   */
+  const queryWords = queryTokens(query);
+  if (isVagueQuery(queryWords) || isVagueEnglishQuery(query)) {
+    return { score: 0, coverage: 0, matched: [], coreHit: 0, coreTerms: [] };
+  }
   const haystack = `${doc.title}${doc.text}`.toLowerCase();
-  const base = relevanceFromTokens(queryTokens(query), doc, haystack, false);
+  const base = relevanceFromTokens(queryWords, doc, haystack, false);
   /**
    * **三字组合兜底**（与 `search` 对齐）。
    *

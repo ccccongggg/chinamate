@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { defaultLocale, isAppLocale, localePath, locales } from '@/i18n/routing';
@@ -35,6 +36,37 @@ export default async function LandingPage({ params }: LandingPageProps) {
   return (
     <div className="flex flex-col gap-6">
       <section className="flex flex-col gap-4" style={{ paddingTop: 8 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
+          <span
+            style={{
+              width: 38,
+              height: 38,
+              borderRadius: 12,
+              backgroundColor: '#FFFFFF',
+              border: '1px solid rgba(255,255,255,0.9)',
+              boxShadow: '0 8px 20px rgba(22,72,62,0.12)',
+              display: 'grid',
+              placeItems: 'center',
+              flex: '0 0 auto',
+            }}
+          >
+            <Image src="/assets/cm-logo.png" alt="" width={28} height={28} style={{ objectFit: 'contain' }} />
+          </span>
+          <span
+            style={{
+              fontFamily: '"DM Sans", sans-serif',
+              fontWeight: 700,
+              fontSize: '0.9375rem',
+              color: colors.ink,
+            }}
+          >
+            ChinaMate
+          </span>
+          <span style={{ marginLeft: 'auto', fontSize: '0.75rem', color: colors.muted, letterSpacing: '0.06em' }}>
+            华伴
+          </span>
+        </div>
+
         <span
           className="inline-flex items-center gap-2 self-start"
           style={{
@@ -57,10 +89,11 @@ export default async function LandingPage({ params }: LandingPageProps) {
         <h1
           style={{
             margin: 0,
-            fontSize: '2.125rem',
-            lineHeight: 1.15,
-            fontWeight: 600,
-            letterSpacing: '-0.03em',
+            fontFamily: '"DM Serif Display", Georgia, "Times New Roman", serif',
+            fontSize: '2.75rem',
+            lineHeight: 1.04,
+            fontWeight: 400,
+            letterSpacing: '-0.02em',
             color: colors.ink,
           }}
         >
@@ -80,8 +113,8 @@ export default async function LandingPage({ params }: LandingPageProps) {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              minHeight: 50,
-              borderRadius: 12,
+              minHeight: 52,
+              borderRadius: 999,
               backgroundColor: colors.celadon,
               color: '#FFFFFF',
               fontWeight: 600,
@@ -97,8 +130,8 @@ export default async function LandingPage({ params }: LandingPageProps) {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              minHeight: 48,
-              borderRadius: 12,
+              minHeight: 52,
+              borderRadius: 999,
               border: `1px solid ${colors.border}`,
               backgroundColor: colors.surface,
               color: colors.ink,
@@ -116,19 +149,18 @@ export default async function LandingPage({ params }: LandingPageProps) {
           <div
             key={feature.n}
             style={{
-              border: `1px solid ${colors.border}`,
-              borderRadius: 14,
+              border: '1px solid rgba(255,255,255,0.86)',
+              borderRadius: 28,
               backgroundColor: colors.surface,
-              padding: 16,
-              boxShadow: '0 1px 2px rgba(27, 26, 23, 0.04)',
+              padding: 20,
+              boxShadow: '0 16px 40px rgba(22, 72, 62, 0.08)',
             }}
           >
             <div className="flex items-baseline gap-2">
               <span
                 style={{
-                  fontVariantNumeric: 'tabular-nums',
-                  fontSize: 12,
-                  fontWeight: 600,
+                  fontFamily: '"DM Serif Display", Georgia, serif',
+                  fontSize: 18,
                   color: colors.amber,
                 }}
               >
@@ -147,10 +179,10 @@ export default async function LandingPage({ params }: LandingPageProps) {
 
       <section
         style={{
-          borderLeft: `3px solid ${colors.amber}`,
+          border: '1px solid rgba(235, 211, 174, 0.9)',
           backgroundColor: colors.amberSoft,
-          borderRadius: 12,
-          padding: '14px 16px',
+          borderRadius: 24,
+          padding: '16px 18px',
         }}
       >
         <h2 style={{ margin: 0, fontSize: '0.875rem', fontWeight: 600, color: colors.ink }}>

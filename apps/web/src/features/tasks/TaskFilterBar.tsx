@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import MenuItem from '@mui/material/MenuItem';
@@ -32,6 +33,7 @@ export function TaskFilterBar({ facets }: TaskFilterBarProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const [advancedOpen, setAdvancedOpen] = useState(false);
 
   const status = searchParams.get('status') ?? '';
   const category = searchParams.get('category') ?? '';
@@ -62,6 +64,9 @@ export function TaskFilterBar({ facets }: TaskFilterBarProps) {
           px: 0.25,
           scrollbarWidth: 'none',
           '&::-webkit-scrollbar': { display: 'none' },
+          // 右侧渐隐，提示「还能往右滑」，避免末位 chip 被硬切一半看起来像布局坏了。
+          maskImage: 'linear-gradient(90deg, #000 0, #000 calc(100% - 22px), transparent 100%)',
+          WebkitMaskImage: 'linear-gradient(90deg, #000 0, #000 calc(100% - 22px), transparent 100%)',
         }}
         role="group"
         aria-label={t('filterStatus')}
@@ -90,70 +95,84 @@ export function TaskFilterBar({ facets }: TaskFilterBarProps) {
         ))}
       </Box>
 
-      <Stack direction="row" spacing={1}>
-        <TextField
-          select
-          size="small"
-          fullWidth
-          label={t('filterCategory')}
-          value={category}
-          onChange={(event) => apply({ category: event.target.value || null })}
-        >
-          <MenuItem value="">{t('filterCategory')}</MenuItem>
-          {CATEGORIES.map((item) => (
-            <MenuItem key={item} value={item}>
-              {tCategory(item)}
-            </MenuItem>
-          ))}
-        </TextField>
+      <Button
+        size="small"
+        variant="text"
+        onClick={() => setAdvancedOpen((value) => !value)}
+        aria-expanded={advancedOpen}
+        sx={{ alignSelf: 'flex-start', px: 0.5 }}
+      >
+        {advancedOpen ? t('hideFilters') : t('moreFilters')}
+      </Button>
 
-        <TextField
-          select
-          size="small"
-          fullWidth
-          label={t('filterPriority')}
-          value={priority}
-          onChange={(event) => apply({ priority: event.target.value || null })}
-        >
-          <MenuItem value="">{t('filterPriorityAny')}</MenuItem>
-          {PRIORITIES.map((item) => (
-            <MenuItem key={item} value={item}>
-              {item === 'high'
-                ? t('filterPriorityHigh')
-                : item === 'medium'
-                  ? t('filterPriorityMedium')
-                  : t('filterPriorityLow')}
-            </MenuItem>
-          ))}
-        </TextField>
-      </Stack>
+      {advancedOpen ? (
+        <Stack spacing={1.25}>
+          <Stack direction="row" spacing={1}>
+            <TextField
+              select
+              size="small"
+              fullWidth
+              label={t('filterCategory')}
+              value={category}
+              onChange={(event) => apply({ category: event.target.value || null })}
+            >
+              <MenuItem value="">{t('filterCategory')}</MenuItem>
+              {CATEGORIES.map((item) => (
+                <MenuItem key={item} value={item}>
+                  {tCategory(item)}
+                </MenuItem>
+              ))}
+            </TextField>
 
-      <Stack direction="row" spacing={1} alignItems="center">
-        <TextField
-          select
-          size="small"
-          label={t('sort')}
-          value={sort}
-          onChange={(event) => apply({ sort: event.target.value === 'priority' ? null : event.target.value })}
-          sx={{ flex: 1 }}
-        >
-          {SORTS.map((item) => (
-            <MenuItem key={item} value={item}>
-              {item === 'priority' ? t('sortPriority') : item === 'due' ? t('sortDue') : t('sortCreated')}
-            </MenuItem>
-          ))}
-        </TextField>
+            <TextField
+              select
+              size="small"
+              fullWidth
+              label={t('filterPriority')}
+              value={priority}
+              onChange={(event) => apply({ priority: event.target.value || null })}
+            >
+              <MenuItem value="">{t('filterPriorityAny')}</MenuItem>
+              {PRIORITIES.map((item) => (
+                <MenuItem key={item} value={item}>
+                  {item === 'high'
+                    ? t('filterPriorityHigh')
+                    : item === 'medium'
+                      ? t('filterPriorityMedium')
+                      : t('filterPriorityLow')}
+                </MenuItem>
+              ))}
+            </TextField>
+          </Stack>
 
-        <Button
-          size="small"
-          variant={includeExcluded ? 'contained' : 'outlined'}
-          onClick={() => apply({ excluded: includeExcluded ? null : '1' })}
-          aria-pressed={includeExcluded}
-          sx={{ flex: '0 0 auto', whiteSpace: 'nowrap' }}
-        >
-          {includeExcluded ? t('hideExcluded') : t('showExcluded')}
-        </Button>
-      </Stack>
+          <Stack direction="row" spacing={1} alignItems="center">
+            <TextField
+              select
+              size="small"
+              label={t('sort')}
+              value={sort}
+              onChange={(event) => apply({ sort: event.target.value === 'priority' ? null : event.target.value })}
+              sx={{ flex: 1 }}
+            >
+              {SORTS.map((item) => (
+                <MenuItem key={item} value={item}>
+                  {item === 'priority' ? t('sortPriority') : item === 'due' ? t('sortDue') : t('sortCreated')}
+                </MenuItem>
+              ))}
+            </TextField>
+
+            <Button
+              size="small"
+              variant={includeExcluded ? 'contained' : 'outlined'}
+              onClick={() => apply({ excluded: includeExcluded ? null : '1' })}
+              aria-pressed={includeExcluded}
+              sx={{ flex: '0 0 auto', whiteSpace: 'nowrap' }}
+            >
+              {includeExcluded ? t('hideExcluded') : t('showExcluded')}
+            </Button>
+          </Stack>
+        </Stack>
+      ) : null}
 
       {hasFilters ? (
         <Box>

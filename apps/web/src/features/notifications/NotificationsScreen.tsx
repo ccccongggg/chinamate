@@ -17,6 +17,7 @@ import { formatDate } from '@/lib/format';
 import { EmptyState } from '@/ui/EmptyState';
 import { MetaChip } from '@/ui/StatusChip';
 import { colors } from '@/ui/theme';
+import { VisualHeader } from '@/ui/VisualHeader';
 
 type Filter = 'all' | Extract<NotificationCategory, 'task' | 'schedule' | 'recommendation' | 'system'>;
 
@@ -59,10 +60,11 @@ export function NotificationsScreen() {
   };
 
   return (
-    <Stack spacing={2}>
+    <Stack spacing={2} className="cm-page-home">
+      <VisualHeader backHref={localePath(appLocale, '/home')} trailing="Demo" />
       <header>
         <Stack direction="row" spacing={1} alignItems="center" justifyContent="space-between">
-          <Typography variant="h2" component="h1">
+          <Typography variant="h1" component="h1">
             {t('title')}
           </Typography>
           {unreadCount > 0 ? <MetaChip label={t('unreadCount', { count: unreadCount })} tone="accent" /> : null}

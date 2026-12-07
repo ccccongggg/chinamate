@@ -8,6 +8,7 @@
       "tasks": "My Tasks",
       "help": "Smart Help",
       "explore": "Explore",
+      "me": "Me",
       "settings": "Settings",
       "evidence": "Zhihu KB"
     },
@@ -19,7 +20,13 @@
       "tagline": "Your arrival companion",
       "open": "Chat with Xiao Ban",
       "close": "Close",
-      "hint": "Ask me anything"
+      "hint": "Ask ChinaMate",
+      "popTitle": "Ask ChinaMate",
+      "popSubtitle": "Xiao Ban is here",
+      "openChat": "Open the chat",
+      "quickVisa": "My visa expires soon — what do I do?",
+      "quickSim": "How do I get a SIM card after landing?",
+      "quickPayment": "How do I set up Alipay as a foreigner?"
     }
   },
   "common": {
@@ -191,7 +198,8 @@
     "draftSaved": "Draft saved on this device",
     "submitError": "We couldn't save your answers. They're still here — try again.",
     "retry": "Save again",
-    "skipAll": "Skip setup, go to my plan"
+    "skipAll": "Skip setup, go to my plan",
+    "eyebrow": "Set up"
   },
   "home": {
     "greeting": "Hello",
@@ -237,7 +245,20 @@
     "knowledgeBody": "{docs} real Zhihu posts by {authors} authors, curated per task. Each one shows its author and upvotes, and opens the original.",
     "knowledgeMeta": "{docs} indexed · {fullDocs} collected · {topics} topics",
     "knowledgeSourceLine": "Source: Zhihu posts — every one opens the original for verification.",
-    "knowledgeCta": "Open the Zhihu KB →"
+    "knowledgeCta": "Open the Zhihu KB →",
+    "heroEyebrow": "Your arrival plan",
+    "heroGreeting": "Good morning, Alex.",
+    "heroSubtitle": "Here's what to prepare before you arrive.",
+    "arrivalIn": "Arrival in {city}",
+    "arrivalGeneric": "Arrival plan",
+    "daysUntil": "Days until arrival",
+    "eligibleTasks": "Eligible tasks done",
+    "needConfirmation": "Need confirmation",
+    "continueTask": "Continue: {title}",
+    "continueSubtitle": "Pick up where you left off",
+    "viewSteps": "View steps",
+    "seeHow": "See how to apply",
+    "askShort": "Ask ChinaMate a question"
   },
   "tasks": {
     "title": "My Tasks",
@@ -272,7 +293,11 @@
     "showExcluded": "Show tasks that don't apply",
     "hideExcluded": "Hide tasks that don't apply",
     "excludedTitle": "Not applicable to you",
-    "excludedHint": "We keep these visible so you can see why they were excluded."
+    "excludedHint": "We keep these visible so you can see why they were excluded.",
+    "openTask": "View steps",
+    "seeHow": "See how to apply",
+    "moreFilters": "More filters",
+    "hideFilters": "Hide filters"
   },
   "taskDetail": {
     "back": "All tasks",
@@ -330,11 +355,18 @@
       "confirmApplicableTitle": "Confirm this task applies to you?",
       "confirmApplicableBody": "Only do this if you've checked the requirements for your situation.",
       "reasonLabel": "Reason (optional)"
-    }
+    },
+    "stepsProgress": "{done} of {total} done",
+    "stepMarkDone": "Mark step {index} as done",
+    "stepMarkUndone": "Mark step {index} as not done",
+    "stepDetailHint": "Tap the circle to tick it off.",
+    "stepsAllDone": "All steps done - this one can be closed out.",
+    "routeIllustrative": "Illustrative",
+    "routeNote": "Schematic route for the demo - not turn-by-turn navigation."
   },
   "help": {
-    "title": "Xiao Ban",
-    "subtitle": "Answers come from real Zhihu posts, with citations and official channels — or an honest \"no source\".",
+    "title": "Ask ChinaMate",
+    "subtitle": "Ask about this step without repeating your details.",
     "modeFreeQa": "Free Q&A",
     "modeFreeQaBody": "Ask anything about arriving and living in China.",
     "modeTaskAssist": "Task assistance",
@@ -386,7 +418,8 @@
     "historyError": "Could not load that conversation.",
     "translateNoEngine": "Machine translation isn't wired up in this version: the assistant answers only from retrieved Zhihu sources, and it would rather say it doesn't know than guess a translation.\n\nFor a literal pass, use your system translator. If the text is about getting something done (a form, a notice, a message from your school), switch to Free Q&A and ask what it means and what to do — I'll look for related experience and point you at the official channel.",
     "historyLocalNote": "Conversations are saved in this browser only; they do not sync across devices.",
-    "groundedHint": "Answers are retrieved from the Zhihu knowledge base and show citations plus official channels."
+    "groundedHint": "Answers are retrieved from the Zhihu knowledge base and show citations plus official channels.",
+    "eyebrow": "Assistant · Demo"
   },
   "explore": {
     "title": "Explore China",
@@ -407,7 +440,42 @@
     "sourceLink": "Source",
     "relatedTasks": "Related tasks",
     "loading": "Loading stories…",
-    "detailError": "This story can't be loaded right now."
+    "detailError": "This story can't be loaded right now.",
+    "quickOrder": "Order by picture",
+    "quickChinese": "Learn a phrase",
+    "quickTravel": "Plan a trip",
+    "openScene": "Open the scene",
+    "foodEyebrow": "Food & ordering",
+    "featureCta": "See the menu",
+    "airportTitle": "From the airport to campus",
+    "airportBody": "Destination card & travel checklist",
+    "phraseTitle": "Learn a Chinese phrase",
+    "phraseBody": "Useful phrases by situation",
+    "illustrativeImage": "Illustrative image",
+    "cityEyebrow": "City life",
+    "cityCardTitle": "Getting around without a car",
+    "cityCardBody": "Bikes, metro cards and the small habits that make a city feel familiar."
+  },
+  "profile": {
+    "title": "Personal profile",
+    "subtitle": "Changes to key facts re-check which tasks apply to you. Completed records are kept.",
+    "backToMe": "Back to Me"
+  },
+  "me": {
+    "title": "Me",
+    "editProfile": "View and edit profile",
+    "progressTitle": "My preparation progress",
+    "completed": "Completed",
+    "needsConfirmation": "Needs confirmation",
+    "languageAndReminders": "Language & reminders",
+    "dataAndPrivacy": "Data & privacy",
+    "about": "About",
+    "aboutBody": "ChinaMate turns visa, entry and campus admin into one explainable plan — every high-stakes requirement carries an official source.",
+    "aboutDemo": "This is a demo. Profile, plan and tasks are local sample data; Zhihu citations are real collected content.",
+    "noName": "You",
+    "arrivalUnknown": "Arrival date not set",
+    "schoolUnknown": "School not set",
+    "cityUnknown": "City not set"
   },
   "notifications": {
     "title": "Notifications",
@@ -435,7 +503,7 @@
     "scheduled": "Scheduled"
   },
   "settings": {
-    "title": "Profile & Settings",
+    "title": "Settings",
     "subtitle": "The fewer facts we guess, the better your plan.",
     "profileTitle": "Your profile",
     "profileBody": "Changing your arrival date rebuilds the schedule and your home screen.",
@@ -502,7 +570,8 @@
     "deleteError": "We couldn't delete your data. Try again.",
     "noProfileTitle": "No profile yet",
     "noProfileBody": "Complete the short setup to get a plan.",
-    "goToSetup": "Go to setup"
+    "goToSetup": "Go to setup",
+    "futureNote": "System push, cloud sync and third-party sign-in are planned features. Local reminders and local data controls above work now."
   },
   "push": {
     "notSupported": "Not supported on this browser",
@@ -517,7 +586,9 @@
     "mode": {
       "community_grounded": "Backed by Zhihu posts",
       "community_experience_only": "High risk · experience only",
-      "insufficient_source": "No reliable source"
+      "insufficient_source": "Need more details",
+      "vague_question": "Tell me a bit more",
+      "greeting": "Ask me anything"
     },
     "risk": {
       "high": "High risk",
@@ -528,7 +599,7 @@
     "divergenceTitle": "Sources disagree",
     "citationsTitle": "{count} Zhihu citations · click to verify",
     "officialTitle": "Official channels (authoritative)",
-    "retrievalMeta": "retrieved {retrieved}/{corpus} · {latency}ms · model: {llm}",
+    "retrievalMeta": "Matched {retrieved} of {corpus} posts · {latency} ms",
     "liveChip": "Live retrieval",
     "sectionTitle": "What Zhihu users say",
     "sectionNote": "Real posts from Zhihu. This is other people's experience, not an official rule — always confirm with the official source.",
@@ -549,7 +620,10 @@
     "degradedReasonNetwork": "Network unavailable",
     "degradedReasonServer": "Service error",
     "degradedReasonRateLimit": "Too many requests",
-    "degradedReasonTimeout": "Request timed out"
+    "degradedReasonTimeout": "Request timed out",
+    "summaryTitle": "What Zhihu users report",
+    "summaryNote": "AI summary of {count} Zhihu posts. Every point links to its source.",
+    "sourcesLabel": "Sources"
   },
   "evidence": {
     "title": "Zhihu knowledge base",
@@ -565,5 +639,48 @@
     "empty": "Nothing matched. Try another keyword.",
     "taskFilterLine": "Showing {count} posts about \"{label}\"",
     "taskFilterAll": "All"
+  },
+  "articleDetail": {
+    "title": "Explore scene",
+    "notFound": "This scene is not available right now.",
+    "cityScope": "For {city}",
+    "generalScope": "General guide",
+    "noodleImageAlt": "Example bowl of beef noodles",
+    "sampleImageNote": "Illustrative image. Dish names and portions are sample content.",
+    "menuTitle": "Sample menu",
+    "chooseTitle": "What would you like?",
+    "copyCombo": "Copy phrase",
+    "learnThis": "Learn how to say it",
+    "orderPlanned": "Photo menu recognition, live translation and ordering: Planned",
+    "destinationTitle": "Destination card",
+    "destinationFromProfile": "From your saved profile",
+    "destinationMissing": "Add a target city or school in your profile to see a destination card.",
+    "transportNote": "Metro, buses and taxis are common options. Rules and fares change, so confirm them locally before you rely on them. This card is a static example, not a route.",
+    "travelPlanned": "Location, maps, routes, nearby places and ride-hailing: Planned",
+    "phraseTitle": "Useful phrase",
+    "askAboutThis": "Ask ChinaMate about this",
+    "relatedTasks": "Related tasks",
+    "sourceNote": "Source: {source}. Opening the original page is a planned feature.",
+    "sourceUnknown": "Source not provided",
+    "updatedAt": "Updated",
+    "relatedTaskFallback": "Related task"
+  },
+  "lesson": {
+    "title": "Learn a phrase",
+    "notFound": "This lesson is not available right now.",
+    "playNormal": "Standard audio",
+    "playSlow": "Slow audio",
+    "practiceParts": "Practice by part",
+    "audioNote": "Verified local audio is not ready yet.",
+    "planned": "Planned",
+    "copy": "Copy phrase",
+    "showCard": "Show to speaker",
+    "markLearned": "Mark as learned",
+    "learned": "Learned",
+    "previous": "Previous",
+    "next": "Next",
+    "speechNote": "Online speech synthesis, recording, recognition and pronunciation scoring are planned features. Text stays available in a quiet environment.",
+    "copied": "Copied",
+    "breakdown": "Break it down"
   }
 }

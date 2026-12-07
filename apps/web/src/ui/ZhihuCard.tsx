@@ -63,7 +63,7 @@ export function ZhihuCard({ item, dense = false }: { item: ZhihuCardItem; dense?
                 lineHeight: 1.6,
               }}
             >
-              知乎
+              {locale === 'zh' ? '知乎' : 'Zhihu'}
             </Box>
             {item.n ? (
               <Typography variant="caption" sx={{ color: colors.zhihu, fontWeight: 700 }}>

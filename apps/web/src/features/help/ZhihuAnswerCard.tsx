@@ -10,11 +10,18 @@ import Divider from '@mui/material/Divider';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { MetaChip } from '@/ui/StatusChip';
-import { ZhihuCard } from '@/ui/ZhihuCard';
+import { CitationList } from '@/ui/CitationList';
 import { colors } from '@/ui/theme';
 import { localePath } from '@/i18n/routing';
 import type { AppLocale } from '@/i18n/routing';
 import type { ZhihuAnswer } from '@/zhihu/types';
+import { demoTasks, pick } from '@/demo/fixtures';
+
+/** 任务 chip 上不露 ut_xx 裸 ID：直接用任务标题，找不到才回退。 */
+function taskTitleOf(taskId: string, zh: boolean) {
+  const found = demoTasks.find((item) => item.task_id === taskId || item.id === taskId);
+  return found ? pick(found.title, zh) : taskId.toUpperCase();
+}
 
 /** 极简富文本：只认 `**粗体**`，避免为一段文案引入 markdown 依赖。 */
 function renderInline(text: string) {
@@ -28,6 +35,19 @@ function renderInline(text: string) {
     }
     return <Box component="span" key={index}>{part}</Box>;
   });
+}
+
+/**
+ * 去掉「@某人（3 赞同）wrote:」这层壳。
+ *
+ * 为什么在展示层做：答案本身来自检索到的帖子，事实不能改；但给外国人看的正文里，
+ * 作者昵称和赞同数是噪声——保留 [1][2] 指回出处就够了，出处列表在下方。
+ */
+function stripAttribution(paragraph: string) {
+  return paragraph.replace(
+    /^\[(\d+)\]\s*@[^\n(]*\(\d+\s*(?:upvotes?|赞同)\)\s*(?:wrote|写道)[:：]\s*/i,
+    '[$1] ',
+  );
 }
 
 const MODE_TONE: Record<ZhihuAnswer['answer_mode'], 'accent' | 'warning'> = {
@@ -44,13 +64,19 @@ export function ZhihuAnswerCard({ answer }: { answer: ZhihuAnswer }) {
   const t = useTranslations('zhihu');
   const locale = useLocale() as AppLocale;
   const zh = locale === 'zh';
+  const modeKey =
+    answer.guardrail.reason === 'greeting'
+      ? 'mode.greeting'
+      : answer.guardrail.reason === 'vague_question'
+        ? 'mode.vague_question'
+        : `mode.${answer.answer_mode}`;
 
   return (
     <Card variant="outlined" sx={{ backgroundColor: colors.surface }}>
       <CardContent sx={{ p: 2, '&:last-child': { pb: 2 } }}>
         <Stack spacing={1.5}>
           <Stack direction="row" spacing={0.75} useFlexGap flexWrap="wrap" alignItems="center">
-            <MetaChip label={t(`mode.${answer.answer_mode}`)} tone={MODE_TONE[answer.answer_mode]} />
+            <MetaChip label={t(modeKey)} tone={MODE_TONE[answer.answer_mode]} />
             <MetaChip label={t(`risk.${answer.risk_level}`)} />
             {answer.stats.transport !== 'snapshot' ? <MetaChip label={t('liveChip')} tone="accent" /> : null}
             {answer.stats.llm === 'used' ? <MetaChip label={t('llmPolished')} /> : null}
@@ -64,7 +90,7 @@ export function ZhihuAnswerCard({ answer }: { answer: ZhihuAnswer }) {
                 component="p"
                 sx={{ mb: 1, lineHeight: 1.75, color: colors.ink }}
               >
-                {renderInline(paragraph)}
+                {renderInline(stripAttribution(paragraph))}
               </Typography>
             ))}
           </Box>
@@ -88,11 +114,14 @@ export function ZhihuAnswerCard({ answer }: { answer: ZhihuAnswer }) {
               <Typography variant="caption" sx={{ color: colors.muted, fontWeight: 600, display: 'block', mb: 0.75 }}>
                 {t('citationsTitle', { count: answer.citations.length })}
               </Typography>
-              <Stack spacing={1}>
-                {answer.citations.map((citation) => (
-                  <ZhihuCard key={citation.doc_id} item={citation} dense />
-                ))}
-              </Stack>
+              <CitationList
+                items={answer.citations.map((citation, index) => ({
+                  id: citation.doc_id,
+                  index: index + 1,
+                  title: citation.title,
+                  url: citation.url,
+                }))}
+              />
             </Box>
           ) : null}
 
@@ -142,7 +171,7 @@ export function ZhihuAnswerCard({ answer }: { answer: ZhihuAnswer }) {
                     textDecoration: 'none',
                   }}
                 >
-                  {zh ? `去看任务 ${taskId.toUpperCase()}` : `Open task ${taskId.toUpperCase()}`}
+                  {zh ? `去办：${taskTitleOf(taskId, true)}` : `Open: ${taskTitleOf(taskId, false)}`}
                 </Box>
               ))}
             </Stack>
@@ -154,7 +183,6 @@ export function ZhihuAnswerCard({ answer }: { answer: ZhihuAnswer }) {
               retrieved: answer.stats.retrieved,
               corpus: answer.stats.corpus,
               latency: answer.stats.latency_ms,
-              llm: answer.stats.llm,
             })}
           </Typography>
         </Stack>

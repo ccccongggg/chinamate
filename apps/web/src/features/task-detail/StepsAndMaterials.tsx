@@ -9,6 +9,9 @@ import { useTranslations } from 'next-intl';
 import type { TaskDetail } from '@cm/contracts';
 import { MetaChip } from '@/ui/StatusChip';
 import { colors } from '@/ui/theme';
+import { StepChecklist } from './StepChecklist';
+import { RouteMap } from './RouteMap';
+import { TASK_ROUTES } from './route-data';
 
 /** 步骤 / 材料 / 完成标准：严格按服务端快照渲染，不在前端补内容。 */
 export function StepsAndMaterials({ task }: { task: TaskDetail }) {
@@ -20,21 +23,8 @@ export function StepsAndMaterials({ task }: { task: TaskDetail }) {
         <Typography variant="h4" component="h2" id="steps-title" sx={{ mb: 1 }}>
           {t('stepsTitle')}
         </Typography>
-        {task.steps.length === 0 ? (
-          <Typography variant="body2" sx={{ color: colors.muted }}>
-            {t('stepsEmpty')}
-          </Typography>
-        ) : (
-          <Stack component="ol" spacing={1} sx={{ m: 0, pl: 2.5 }}>
-            {[...task.steps]
-              .sort((a, b) => a.order - b.order)
-              .map((step) => (
-                <Typography component="li" key={`${step.order}-${step.text}`} variant="body2" sx={{ pl: 0.5 }}>
-                  {step.text}
-                </Typography>
-              ))}
-          </Stack>
-        )}
+        <StepChecklist task={task} />
+        {TASK_ROUTES[task.id] ? <RouteMap route={TASK_ROUTES[task.id]} /> : null}
       </section>
 
       <section aria-labelledby="materials-title">
