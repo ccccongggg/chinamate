@@ -21,6 +21,7 @@ import { MetaChip, StatusChip } from '@/ui/StatusChip';
 import { colors } from '@/ui/theme';
 import { VisualHeader } from '@/ui/VisualHeader';
 import { ApplicabilityBlock } from './ApplicabilityBlock';
+import { PlacesSection } from './PlacesSection';
 import { StatusActions } from './StatusActions';
 import { StepsAndMaterials } from './StepsAndMaterials';
 import { ZhihuSection } from './ZhihuSection';
@@ -122,6 +123,10 @@ export function TaskDetailScreen({ taskId }: { taskId: string }) {
       <ApplicabilityBlock task={task} />
 
       <StepsAndMaterials task={task} />
+
+      {/* 地点放在「步骤」之后：读完该做什么，紧接着回答「去哪做」。
+          只对有物理地点的任务渲染，其余任务整段不出现。 */}
+      <PlacesSection taskId={task.id} />
 
       {/* 社区经验放在「官方来源」之前：先说大家怎么做，再给以官方为准的入口。
           id 用 `task.id`（`ut_03`），ZhihuSection 内部再经 `toKnowledgeTaskId()` 归一化。 */}

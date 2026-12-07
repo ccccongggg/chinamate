@@ -682,5 +682,18 @@
     "speechNote": "在线语音合成、录音、语音识别与跟读评分为未来实现功能。文字可随时安静阅读。",
     "copied": "已复制",
     "breakdown": "拆开来看"
+  },
+  "places": {
+    "title": "这件事在哪办",
+    "subtitle": "只画到片区，点编号后可在腾讯地图里看精确位置。",
+    "tabList": "列表",
+    "tabMap": "地图",
+    "openInMap": "在地图中查看",
+    "viewLarge": "查看大图",
+    "close": "关闭",
+    "copyright": "地图数据 © 腾讯",
+    "schematic": "示意区位图 · 非真实底图",
+    "sourceNote": "坐标为演示数据，未核验。出行前请向学校确认地址。",
+    "mapAria": "带编号的地点片区图"
   }
 }

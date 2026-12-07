@@ -682,5 +682,18 @@
     "speechNote": "Online speech synthesis, recording, recognition and pronunciation scoring are planned features. Text stays available in a quiet environment.",
     "copied": "Copied",
     "breakdown": "Break it down"
+  },
+  "places": {
+    "title": "Where this happens",
+    "subtitle": "Area view only. Tap a number, then open the exact spot in a map app.",
+    "tabList": "List",
+    "tabMap": "Map",
+    "openInMap": "Open in map",
+    "viewLarge": "View larger",
+    "close": "Close",
+    "copyright": "Map data © Tencent",
+    "schematic": "Schematic view — not a real base map",
+    "sourceNote": "Demo coordinates, not verified. Confirm the address with the school before you travel.",
+    "mapAria": "Area map with numbered places"
   }
 }

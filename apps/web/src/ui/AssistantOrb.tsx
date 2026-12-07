@@ -74,7 +74,9 @@ export function AssistantOrb() {
           position: { xs: 'fixed', md: 'absolute' },
           zIndex: 1090,
           right: { xs: 4, md: 6 },
-          bottom: { xs: 'calc(62px + env(safe-area-inset-bottom))', md: 66 },
+          // 底栏高度 72 + 底边距 12 = 84，再留 10 的呼吸位 → 94。
+          // 早先是 62：浮球下半截会钻到导航胶囊底下，看着像被裁掉了一块（实测重叠 22px）。
+          bottom: { xs: 'calc(94px + env(safe-area-inset-bottom))', md: 94 },
           pointerEvents: 'none',
         }}
       >

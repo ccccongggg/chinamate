@@ -1,4 +1,35 @@
 import createNextIntlPlugin from 'next-intl/plugin';
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+/**
+ * 补齐仓库根目录的 `.env`。
+ *
+ * Next 只会自动加载「应用目录」与「仓库根」里名为 `.env` 的文件——但本仓把唯一一份
+ * `.env` 放在**仓库根**、应用放在 `apps/web` 子目录里，于是这一侧读不到（`TMAP_KEY`
+ * 为空，静态图接口永远返回 204、地图退化成示意图）。
+ *
+ * 规则与 Next 自带加载一致：**只补空缺，不覆盖**已有环境变量（命令行/平台注入优先）。
+ * 不引入 dotenv，避免多一个依赖。
+ */
+function loadRootEnv() {
+  const here = dirname(fileURLToPath(import.meta.url));
+  const envPath = resolve(here, '../../.env');
+  if (!existsSync(envPath)) return;
+
+  for (const line of readFileSync(envPath, 'utf8').split(/\r?\n/)) {
+    const trimmed = line.trim();
+    if (trimmed.length === 0 || trimmed.startsWith('#')) continue;
+    const eq = trimmed.indexOf('=');
+    if (eq <= 0) continue;
+    const key = trimmed.slice(0, eq).trim();
+    const value = trimmed.slice(eq + 1).trim().replace(/^["']|["']$/g, '');
+    if (key.length > 0 && process.env[key] === undefined) process.env[key] = value;
+  }
+}
+
+loadRootEnv();
 
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 
@@ -10,6 +41,14 @@ const nextConfig = {
   reactStrictMode: true,
   transpilePackages: ['@cm/contracts'],
   poweredByHeader: false,
+  /**
+   * 这里**不要**用 `env: { NEXT_PUBLIC_X: process.env.X ?? '' }` 去「补」客户端变量。
+   *
+   * `next.config` 的求值早于 Next 加载 `.env`，此刻 `process.env` 里还没有它，
+   * `?? ''` 会把一个空字符串钉进 DefinePlugin，反过来盖掉 `.env` 里配好的值——
+   * 现象是「`.env` 明明有、`/api/static-map` 也正常，前端却永远判定未配置」。
+   * 需要客户端变量时，交给 Next 自己读应用目录的 `.env`，别在这里插手。
+   */
   // 允许把 dev 产物写到独立目录（CI/受限环境里 `.next` 可能被锁或受删除策略限制）。
   distDir: process.env.CM_DIST_DIR || '.next',
   eslint: {

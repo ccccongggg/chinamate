@@ -10,8 +10,6 @@ import type { TaskDetail } from '@cm/contracts';
 import { MetaChip } from '@/ui/StatusChip';
 import { colors } from '@/ui/theme';
 import { StepChecklist } from './StepChecklist';
-import { RouteMap } from './RouteMap';
-import { TASK_ROUTES } from './route-data';
 
 /** 步骤 / 材料 / 完成标准：严格按服务端快照渲染，不在前端补内容。 */
 export function StepsAndMaterials({ task }: { task: TaskDetail }) {
@@ -24,7 +22,6 @@ export function StepsAndMaterials({ task }: { task: TaskDetail }) {
           {t('stepsTitle')}
         </Typography>
         <StepChecklist task={task} />
-        {TASK_ROUTES[task.id] ? <RouteMap route={TASK_ROUTES[task.id]} /> : null}
       </section>
 
       <section aria-labelledby="materials-title">
