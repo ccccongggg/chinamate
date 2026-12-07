@@ -44,3 +44,6 @@ deploy/
 home.yaml
 s2.yml
 bugfix-after.png
+
+# CI workflow 需要额外的 GitHub token scope，先在本地保留
+.github/workflows/
