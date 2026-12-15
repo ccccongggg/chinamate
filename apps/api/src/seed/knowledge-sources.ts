@@ -19,8 +19,8 @@ import type { KnowledgeSourceRecord } from '../repos/types';
 
 const SEED_UPDATED_AT = new Date('2026-12-03T00:00:00.000Z');
 
-/** 来源目录（9 条，覆盖 11 个模板的引用）。 */
-export const KNOWLEDGE_SOURCE_SEEDS: KnowledgeSourceRecord[] = [
+/** 来源目录（覆盖 11 个模板的引用）。 */
+const RAW_SOURCES: KnowledgeSourceRecord[] = [
   {
     source_id: 'SRC_CN_VISA_EMB_2026_01',
     title: 'Visa categories and application requirements',
@@ -394,3 +394,59 @@ export const KNOWLEDGE_SOURCE_SEEDS: KnowledgeSourceRecord[] = [
     updated_at: SEED_UPDATED_AT,
   },
 ];
+
+/**
+ * 层级与类型标注（L1 政府机构 / L2 官方企业院校；L4 社区不进登记簿）。
+ * 复核周期：高风险 90 天，其余 180 天。
+ */
+const TIER_BY_ID: Record<string, 'L1' | 'L2'> = {
+  SRC_CN_VISA_EMB_2026_01: 'L1',
+  SRC_CN_COVA_2026_01: 'L1',
+  SRC_CN_CUSTOMS_2026_01: 'L1',
+  SRC_CN_PSB_2026_01: 'L1',
+  SRC_SCHOOL_INTL_2026_01: 'L2',
+  SRC_CN_TELECOM_2026_01: 'L2',
+  SRC_CN_PAY_2026_01: 'L2',
+  SRC_CN_TRANSPORT_2026_01: 'L2',
+  SRC_CN_DIDI_2026_01: 'L2',
+  SRC_MFA_VISA: 'L1',
+  SRC_EMBASSY_LOCAL: 'L1',
+  SRC_VISA_PORTAL: 'L1',
+  SRC_UNIVERSITY_ISO: 'L1',
+  SRC_PASSPORT_AUTHORITY: 'L1',
+  SRC_UNIVERSITY_HOUSING: 'L2',
+  SRC_AIRLINE_OFFICIAL: 'L2',
+  SRC_AIRPORT_TRANSIT: 'L2',
+  SRC_TELECOM_OPERATOR: 'L2',
+  SRC_PAYMENT_PROVIDER: 'L2',
+};
+
+const TYPE_BY_ID: Record<string, string> = {
+  SRC_CN_VISA_EMB_2026_01: 'government',
+  SRC_CN_COVA_2026_01: 'government',
+  SRC_CN_CUSTOMS_2026_01: 'government',
+  SRC_CN_PSB_2026_01: 'government',
+  SRC_SCHOOL_INTL_2026_01: 'university',
+  SRC_CN_TELECOM_2026_01: 'operator',
+  SRC_CN_PAY_2026_01: 'payment',
+  SRC_CN_TRANSPORT_2026_01: 'transport',
+  SRC_CN_DIDI_2026_01: 'transport',
+  SRC_MFA_VISA: 'government',
+  SRC_EMBASSY_LOCAL: 'government',
+  SRC_VISA_PORTAL: 'government',
+  SRC_UNIVERSITY_ISO: 'government',
+  SRC_PASSPORT_AUTHORITY: 'government',
+  SRC_UNIVERSITY_HOUSING: 'university',
+  SRC_AIRLINE_OFFICIAL: 'transport',
+  SRC_AIRPORT_TRANSIT: 'transport',
+  SRC_TELECOM_OPERATOR: 'operator',
+  SRC_PAYMENT_PROVIDER: 'payment',
+};
+
+export const KNOWLEDGE_SOURCE_SEEDS: KnowledgeSourceRecord[] = RAW_SOURCES.map((source) => ({
+  ...source,
+  source_tier: TIER_BY_ID[source.source_id] ?? 'L2',
+  source_type: TYPE_BY_ID[source.source_id] ?? 'official',
+  consensus_count: 0,
+  review_cycle_days: source.risk_level === 'high' ? 90 : 180,
+}));

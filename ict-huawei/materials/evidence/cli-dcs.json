@@ -1,0 +1,51 @@
+{
+  "instances": [
+    {
+      "max_memory": 128,
+      "used_memory": 2,
+      "instance_id": "972d524b-d9b7-420d-bb20-819c2943b779",
+      "name": "cm-ict-dcs",
+      "resource_spec_code": "redis.single.xu1.tiny.128",
+      "spec_code": "redis.single.xu1.tiny.128",
+      "engine": "Redis",
+      "engine_version": "7.0",
+      "charging_mode": 0,
+      "order_id": null,
+      "capacity": 0,
+      "capacity_minor": ".125",
+      "vpc_id": "8349f3f9-eedb-47be-b7c1-e0300fd0252f",
+      "vpc_name": "cm-ict-vpc",
+      "ip": "10.0.0.160",
+      "domainName": "redis-972d524b-d9b7-420d-bb20-819c2943b779.cn-north-4.dcs.myhuaweicloud.com",
+      "domain_name": "redis-972d524b-d9b7-420d-bb20-819c2943b779.cn-north-4.dcs.myhuaweicloud.com",
+      "readonly_domain_name": null,
+      "port": 6379,
+      "status": "RUNNING",
+      "created_at": "2026-12-14T04:56:07.822Z",
+      "update_at": "2026-12-14T04:57:37.652Z",
+      "updated_at": "2026-12-14T04:57:37.652Z",
+      "user_id": "01a23d2cedbf71c989fd92e19fdc289f",
+      "user_name": "agent-ops",
+      "maintain_begin": "18:00:00",
+      "maintain_end": "19:00:00",
+      "no_password_access": "false",
+      "access_user": null,
+      "enable_publicip": false,
+      "publicip_id": null,
+      "publicip_address": null,
+      "enable_ssl": false,
+      "service_upgrade": false,
+      "service_task_id": "",
+      "enterprise_project_id": "0",
+      "security_group_id": "",
+      "tags": null,
+      "subnet_id": "4c10250c-12ca-4852-84f2-88ad5fb1c1a7",
+      "az_codes": [
+        "cn-north-4a"
+      ],
+      "description": "",
+      "cpu_type": "x86_64"
+    }
+  ],
+  "instance_num": 1
+}

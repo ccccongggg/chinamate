@@ -8,6 +8,7 @@
  * 启动时求值，也不会拖慢进程；`DATABASE_URL` 仍需在 import 前注入（dotenv 先行）。
  */
 import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres';
+import { readFileSync } from 'node:fs';
 import { Pool, type PoolConfig } from 'pg';
 import * as schema from './schema/index.js';
 
@@ -33,15 +34,55 @@ export function hasDatabase(): boolean {
   return readDatabaseUrl() !== null;
 }
 
+/**
+ * TLS 选项（云数据库专用）。
+ *
+ * 华为云 RDS 等托管库使用平台自签 CA：`sslmode=require` 会被 pg 当成 verify-full，
+ * 直接握手失败（SELF_SIGNED_CERT_IN_CHAIN）。这里提供两个显式开关，默认都不启用，
+ * 保持本地 docker-compose（无 TLS）与普通托管库行为不变：
+ * - `DATABASE_SSL_NO_VERIFY=1`：加密但不校验证书链（内网直连场景的兜底）
+ * - `DATABASE_SSL_CA_PATH`：指定 CA 证书路径，走完整校验（**生产首选**）
+ */
+function readSslConfig(): PoolConfig['ssl'] {
+  const caPath = process.env.DATABASE_SSL_CA_PATH?.trim();
+  if (caPath) {
+    return { ca: readFileSync(caPath, 'utf8'), rejectUnauthorized: true };
+  }
+  const noVerify = (process.env.DATABASE_SSL_NO_VERIFY ?? '').trim().toLowerCase();
+  if (noVerify === '1' || noVerify === 'true') {
+    return { rejectUnauthorized: false };
+  }
+  return undefined;
+}
+
 function createPool(): Pool | null {
   const connectionString = readDatabaseUrl();
   if (connectionString === null) {
     return null;
   }
   const maxRaw = Number(process.env.DATABASE_POOL_MAX ?? DEFAULT_POOL_MAX);
+  const max = Number.isFinite(maxRaw) && maxRaw > 0 ? maxRaw : DEFAULT_POOL_MAX;
+  const ssl = readSslConfig();
+  // 注意：pg 解析 `connectionString` 时会用其中的 sslmode 覆盖显式 `ssl` 配置
+  // （sslmode=require 在 pg 8.16+ 被当作 verify-full）。因此启用 TLS 开关时，
+  // 改为逐字段连接，确保 `ssl` 真正生效。
+  const base: PoolConfig =
+    ssl === undefined
+      ? { connectionString }
+      : (() => {
+          const parsed = new URL(connectionString);
+          return {
+            host: parsed.hostname,
+            port: parsed.port ? Number(parsed.port) : 5432,
+            user: decodeURIComponent(parsed.username),
+            password: decodeURIComponent(parsed.password),
+            database: decodeURIComponent(parsed.pathname.replace(/^\//, '')),
+            ssl,
+          } satisfies PoolConfig;
+        })();
   const config: PoolConfig = {
-    connectionString,
-    max: Number.isFinite(maxRaw) && maxRaw > 0 ? maxRaw : DEFAULT_POOL_MAX,
+    ...base,
+    max,
     idleTimeoutMillis: 30_000,
     connectionTimeoutMillis: 5_000,
   };

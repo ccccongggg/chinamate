@@ -1,0 +1,18 @@
+
+Listing objects .
+
+Folder list:
+obs://chinamate-ict-2026/artifacts/
+obs://chinamate-ict-2026/knowledge/
+
+Object list:
+key                                               LastModified                  Size      StorageClass        ETag                
+obs://chinamate-ict-2026/artifacts/ict-se1-submit-20261215.zip
+                                                  2026-12-15T05:53:21Z          1203143B  standard            "231a19b8e5563e597c018092930de846"
+
+obs://chinamate-ict-2026/knowledge/kb-snapshot-20261215.json
+                                                  2026-12-15T05:53:12Z          35478B    standard            "ada4c928386f25a9255920061f1540af"
+
+Total size of bucket: 1238621B
+Folder number: 2
+File number: 2

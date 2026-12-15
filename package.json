@@ -15,6 +15,7 @@
     "dev": "echo \"[china-mate] dev 需分别启动两个应用：pnpm --filter @cm/api dev  &&  pnpm --filter @cm/web dev\"",
     "db:generate": "pnpm --filter @cm/db db:generate",
     "db:seed": "pnpm --filter @cm/db seed:config",
+    "db:seed:knowledge": "tsx apps/api/src/seed/db-seed.ts",
     "check:refs": "tsx scripts/check-source-refs.ts",
     "check:fields": "tsx scripts/check-field-refs.ts",
     "check:demo": "tsx scripts/check-demo-fixtures.ts",

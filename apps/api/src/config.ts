@@ -48,6 +48,16 @@ const EnvSchema = z.object({
   AI_BASE_URL: z.string().optional(),
   AI_API_KEY: z.string().optional(),
   AI_MODEL: z.string().optional(),
+  /** Redis 连接串（优先于 host/port/password）；留空则回退内存缓存。 */
+  REDIS_URL: z.string().optional(),
+  /** Redis 主机（内网域名或 IP）。 */
+  REDIS_HOST: z.string().optional(),
+  /** Redis 端口。 */
+  REDIS_PORT: z.coerce.number().int().min(1).max(65_535).default(6379),
+  /** Redis 密码（不入库、不进日志）。 */
+  REDIS_PASSWORD: z.string().optional(),
+  /** 缓存 / 会话有效期（天），滑动续期。 */
+  REDIS_TTL_DAYS: z.coerce.number().int().min(1).max(365).default(30),
   /** LLM 单次请求超时；超时自动回退确定性文案。 */
   AI_TIMEOUT_MS: z.coerce.number().int().min(1_000).max(120_000).default(20_000),
   /**
@@ -65,6 +75,13 @@ const EnvSchema = z.object({
     .enum(['true', 'false'])
     .default('false')
     .transform((value) => value === 'true'),
+  /**
+   * 向量召回（embedding）配置。OpenAI 兼容 `/embeddings` 端点；
+   * 三项齐全才启用，缺任一项自动回退关键词召回，不报错。
+   */
+  AI_EMBEDDING_BASE_URL: z.string().optional(),
+  AI_EMBEDDING_API_KEY: z.string().optional(),
+  AI_EMBEDDING_MODEL: z.string().optional(),
 });
 
 export type AppConfig = {
@@ -77,6 +94,13 @@ export type AppConfig = {
   sessionTtlDays: number;
   databaseUrl: string | null;
   databasePoolMax: number;
+  /** 是否配置了 Redis（连接串或主机任一存在即视为启用；连接失败自动回退内存）。 */
+  redisEnabled: boolean;
+  redisUrl: string | null;
+  redisHost: string | null;
+  redisPort: number;
+  redisPassword: string | null;
+  redisTtlDays: number;
   demoSeed: boolean;
   idempotencyTtlHours: number;
   planWindowDays: number;
@@ -90,6 +114,11 @@ export type AppConfig = {
   aiTimeoutMs: number;
   aiMaxTokens: number;
   aiDisableThinking: boolean;
+  /** 是否启用向量 embedding 召回（端点 + key + 模型齐全才为 true）。 */
+  embeddingEnabled: boolean;
+  embeddingBaseUrl: string | null;
+  embeddingApiKey: string | null;
+  embeddingModel: string | null;
 };
 
 /**
@@ -120,6 +149,12 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     return trimmed.length > 0 ? trimmed : null;
   };
 
+  // Redis 配置：连接串优先；缺省回退内存缓存，不阻断主流程。
+  const redisUrl = nonEmpty(value.REDIS_URL);
+  const redisHost = nonEmpty(value.REDIS_HOST);
+  const redisPassword = nonEmpty(value.REDIS_PASSWORD);
+  const redisEnabled = redisUrl !== null || redisHost !== null;
+
   const aiBaseUrl = nonEmpty(value.AI_BASE_URL);
   const aiApiKeyRaw = nonEmpty(value.AI_API_KEY);
   const aiModel = nonEmpty(value.AI_MODEL);
@@ -131,6 +166,14 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   // 缺任何一项都回退 stub，避免"以为接了真模型其实没接"。
   const aiEnabled = value.AI_PROVIDER === 'openai-compatible' && aiBaseUrl !== null && aiApiKey !== null && aiModel !== null;
 
+  const embBaseUrl = nonEmpty(value.AI_EMBEDDING_BASE_URL);
+  const embApiKeyRaw = nonEmpty(value.AI_EMBEDDING_API_KEY);
+  const embModel = nonEmpty(value.AI_EMBEDDING_MODEL);
+  const embPlaceholder =
+    embApiKeyRaw !== null && /^(sk-)?replace[_-]?me$/i.test(embApiKeyRaw.replace(/^["']|["']$/g, ''));
+  const embeddingApiKey = embPlaceholder ? null : embApiKeyRaw;
+  const embeddingEnabled = embBaseUrl !== null && embeddingApiKey !== null && embModel !== null;
+
   return {
     nodeEnv: value.NODE_ENV,
     isProduction: value.NODE_ENV === 'production',
@@ -141,6 +184,12 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     sessionTtlDays: value.SESSION_TTL_DAYS,
     databaseUrl,
     databasePoolMax: value.DATABASE_POOL_MAX,
+    redisEnabled,
+    redisUrl,
+    redisHost,
+    redisPort: value.REDIS_PORT,
+    redisPassword,
+    redisTtlDays: value.REDIS_TTL_DAYS,
     demoSeed: value.DEMO_SEED,
     idempotencyTtlHours: value.IDEMPOTENCY_TTL_HOURS,
     planWindowDays: value.PLAN_WINDOW_DAYS,
@@ -153,6 +202,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     aiTimeoutMs: value.AI_TIMEOUT_MS,
     aiMaxTokens: value.AI_MAX_TOKENS,
     aiDisableThinking: value.AI_DISABLE_THINKING,
+    embeddingEnabled,
+    embeddingBaseUrl: embBaseUrl,
+    embeddingApiKey,
+    embeddingModel: embModel,
   };
 }
 

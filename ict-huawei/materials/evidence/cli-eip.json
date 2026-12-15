@@ -1,0 +1,32 @@
+{
+  "publicips": [
+    {
+      "id": "8a19f83b-9915-420c-b039-9befde227053",
+      "type": "5_bgp",
+      "port_id": "0ca7d35f-7a50-418b-8574-44ba07232e99",
+      "public_ip_address": "121.36.99.226",
+      "private_ip_address": "10.0.0.37",
+      "status": "ACTIVE",
+      "tenant_id": "01a23a30c8a4744e84acf71dca8285e7",
+      "create_time": "2026-12-14 17:57:15",
+      "bandwidth_id": "23e3e13b-e452-4bb0-a7fe-ae5b9b24cbb1",
+      "bandwidth_name": "cm-ict-eip-bw",
+      "bandwidth_share_type": "PER",
+      "bandwidth_size": 5,
+      "profile": {},
+      "tags": [],
+      "enterprise_project_id": "0",
+      "ip_version": 4,
+      "public_border_group": "center",
+      "allow_share_bandwidth_types": [
+        "share",
+        "share_bgp_enter",
+        "share_bgp_ext",
+        "share_bgp_flx",
+        "share_dedi_vacant",
+        "share_inner_spec_enter",
+        "share_op"
+      ]
+    }
+  ]
+}

@@ -13,6 +13,16 @@ export const VerificationStatusSchema = z.enum(['unverified', 'pending_review', 
 export type VerificationStatus = z.infer<typeof VerificationStatusSchema>;
 
 /**
+ * 来源层级（知识库分层策略，见 ict-huawei/knowledge-base-strategy.md）：
+ * - L1 政府/官方机构（签证、入境、居留、海关、教育主管部门）
+ * - L2 官方企业/院校（运营商、支付机构、铁路、网约车、高校国际办、机场）
+ * - L3 权威公开资料（法规汇编、公开统计、可核验的指南）
+ * - L4 社区聚合（论坛、问答、博客、社群经验）——永远不能直接充当事实依据
+ */
+export const SourceTierSchema = z.enum(['L1', 'L2', 'L3', 'L4']);
+export type SourceTier = z.infer<typeof SourceTierSchema>;
+
+/**
  * 适用范围：任一维度缺省表示不限，数组内 `'*'` 表示任意。
  * 检索时按 `scope_specificity` 降序优先（越具体越优先）。
  */
@@ -51,6 +61,16 @@ export const KnowledgeSourceSchema = z.object({
    */
   summary_en: z.string().optional(),
   summary_zh: z.string().optional(),
+  /** 来源层级（L1–L4）；缺省按 L2 处理。 */
+  source_tier: SourceTierSchema.optional(),
+  /** 来源类型标签，如 `government` / `university` / `operator` / `payment` / `community`。 */
+  source_type: z.string().optional(),
+  /** 相互印证的独立官方来源数量（0 表示孤证）。 */
+  consensus_count: z.number().int().min(0).default(0),
+  /** 复核周期（天）；高风险默认 90 天。 */
+  review_cycle_days: z.number().int().min(0).optional(),
+  /** 许可证 / 引用合规备注（三层许可证核查留痕）。 */
+  license_note: z.string().optional(),
   updated_at: ISODateTimeSchema.optional(),
 });
 export type KnowledgeSource = z.infer<typeof KnowledgeSourceSchema>;

@@ -67,6 +67,13 @@ export function toContractSource(source: KnowledgeSourceRecord): KnowledgeSource
     review_due_at: source.review_due_at === null ? null : source.review_due_at.toISOString(),
     lang: source.lang.slice(0, 2),
     ingest_status: source.ingest_status,
+    summary_en: source.summary_en,
+    summary_zh: source.summary_zh,
+    source_tier: source.source_tier,
+    source_type: source.source_type,
+    consensus_count: source.consensus_count ?? 0,
+    review_cycle_days: source.review_cycle_days,
+    license_note: source.license_note,
     updated_at: source.updated_at.toISOString(),
   });
 }

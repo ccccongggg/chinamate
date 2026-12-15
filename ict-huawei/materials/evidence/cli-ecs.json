@@ -1,0 +1,144 @@
+{
+  "count": 1,
+  "servers": [
+    {
+      "flavor": {
+        "disk": "0",
+        "vcpus": "1",
+        "ram": "2048",
+        "id": "t6.medium.2",
+        "name": "t6.medium.2",
+        "gpus": [],
+        "asic_accelerators": []
+      },
+      "fault": null,
+      "id": "69720306-cf22-4331-8d92-4baf7c031438",
+      "name": "cm-ict-ecs",
+      "addresses": {
+        "8349f3f9-eedb-47be-b7c1-e0300fd0252f": [
+          {
+            "version": "4",
+            "addr": "10.0.0.37",
+            "primary": true,
+            "OS-EXT-IPS-MAC:mac_addr": "fa:16:3e:2f:2f:54",
+            "OS-EXT-IPS:type": "fixed",
+            "OS-EXT-IPS:port_id": "0ca7d35f-7a50-418b-8574-44ba07232e99"
+          },
+          {
+            "version": "4",
+            "addr": "121.36.99.226",
+            "primary": true,
+            "OS-EXT-IPS-MAC:mac_addr": "fa:16:3e:2f:2f:54",
+            "OS-EXT-IPS:type": "floating",
+            "OS-EXT-IPS:port_id": "0ca7d35f-7a50-418b-8574-44ba07232e99"
+          }
+        ]
+      },
+      "accessIPv4": "",
+      "accessIPv6": "",
+      "updated": "2026-12-14T17:57:22Z",
+      "created": "2026-12-14T17:56:06Z",
+      "metadata": {
+        "image_name": "Ubuntu 22.04 server 64bit",
+        "metering.resourcespeccode": "t6.medium.2.linux",
+        "charging_mode": "0",
+        "vpc_id": "8349f3f9-eedb-47be-b7c1-e0300fd0252f",
+        "metering.image_id": "89ac6e18-d938-4b0d-b038-bcdb03a1b87f",
+        "metering.resourcetype": "1",
+        "os_type": "Linux",
+        "os_bit": "64",
+        "cascaded.instance_extrainfo": "pcibridge:1,virtio_bus_count:16",
+        "metering.imagetype": "gold"
+      },
+      "progress": 0,
+      "status": "ACTIVE",
+      "hostId": "36335969f642847a16a01ad29c4071271eecdd460e907633eabf7499",
+      "tags": [],
+      "description": "",
+      "locked": false,
+      "tenant_id": "01a23a30c8a4744e84acf71dca8285e7",
+      "user_id": "01a23d2cedbf71c989fd92e19fdc289f",
+      "key_name": "agent-ops-key",
+      "os-extended-volumes:volumes_attached": [
+        {
+          "id": "eaa728c1-9f88-4cab-9f61-768f171ad119",
+          "delete_on_termination": "true",
+          "device": "/dev/vda",
+          "bootIndex": "0"
+        }
+      ],
+      "config_drive": "",
+      "OS-EXT-STS:task_state": null,
+      "OS-EXT-STS:power_state": 1,
+      "OS-EXT-STS:vm_state": "active",
+      "OS-EXT-SRV-ATTR:instance_name": "instance-07371d2c",
+      "OS-DCF:diskConfig": "MANUAL",
+      "os:scheduler_hints": {},
+      "OS-EXT-SRV-ATTR:host": "44838f12e2cbd0dce016bface8525605c09c60ea13fd91c7d6121a01",
+      "OS-EXT-SRV-ATTR:root_device_name": "/dev/vda",
+      "OS-EXT-SRV-ATTR:hypervisor_hostname": "993f4a749418648dc4b52e156d68cc9dd445a6f3eeefdbbe049069b6",
+      "OS-EXT-AZ:availability_zone": "cn-north-4a",
+      "OS-EXT-SRV-ATTR:ramdisk_id": "",
+      "enterprise_project_id": "0",
+      "OS-EXT-SRV-ATTR:user_data": "IyEvYmluL2Jhc2gKIyA9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09CiMgaWN0LWh1YXdlaSDnur8gwrcgRUNTIOS6keWIneWni+WMlu+8iHVzZXJfZGF0Ye+8iQojIOeUqOmAlO+8muWcqOacgOWwj+inhOagvCBFQ1Mg5LiK5ouJ6LW3IDg3ODgoQVBJKSAvIDMwMDAoV2ViKSDkuKTkuKrmnIDlsI/lgaXlurfmo4Dmn6Xnq6/ngrnjgIIKIyDor7TmmI7vvJrnnJ/lrp7kuJrliqHlupTnlKjvvIhhcHBzL2FwaeOAgWFwcHMvd2Vi77yJ55Sx5Luj56CB6IGU6LCD57q/5bm26KGM6YOo572y77ybCiMgICAgICAg5pys6ISa5pys5LuF5L+d6K+B5YWs572R5YWl5Y+j5Y+v6K6/6ZeuIC9oZWFsdGgg5bm25aaC5a6e5qCH5rOoIGRiL3JlZGlzIOacqui/nuOAggojIOmdnuWvhumSpeaWh+S7tu+8jOWPr+maj+ivgeaNrueVmeWtmO+8m+S4jeWQq+S7u+S9lSBBSy9TS+OAgUFQSSBLZXnjgIHlr4bnoIHjgIIKIyA9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09CnNldCAtZQoKbWtkaXIgLXAgL29wdC9pY3QtaGVhbHRoCgpjYXQgPiAvb3B0L2ljdC1oZWFsdGgvaGVhbHRoLnB5IDw8J1BZRU9GJwppbXBvcnQgaHR0cC5zZXJ2ZXIsIHNvY2tldHNlcnZlciwganNvbiwgdGhyZWFkaW5nCgpkZWYgbWFrZShwb3J0LCBzdmMpOgogICAgY2xhc3MgSGFuZGxlcihodHRwLnNlcnZlci5CYXNlSFRUUFJlcXVlc3RIYW5kbGVyKToKICAgICAgICBkZWYgX3NlbmQoc2VsZiwgY29kZSwgb2JqKToKICAgICAgICAgICAgYm9keSA9IGpzb24uZHVtcHMob2JqLCBlbnN1cmVfYXNjaWk9RmFsc2UpLmVuY29kZSgidXRmLTgiKQogICAgICAgICAgICBzZWxmLnNlbmRfcmVzcG9uc2UoY29kZSkKICAgICAgICAgICAgc2VsZi5zZW5kX2hlYWRlcigiQ29udGVudC1UeXBlIiwgImFwcGxpY2F0aW9uL2pzb247IGNoYXJzZXQ9dXRmLTgiKQogICAgICAgICAgICBzZWxmLnNlbmRfaGVhZGVyKCJDb250ZW50LUxlbmd0aCIsIHN0cihsZW4oYm9keSkpKQogICAgICAgICAgICBzZWxmLmVuZF9oZWFkZXJzKCkKICAgICAgICAgICAgc2VsZi53ZmlsZS53cml0ZShib2R5KQogICAgICAgIGRlZiBkb19HRVQoc2VsZik6CiAgICAgICAgICAgIGlmIHNlbGYucGF0aCBpbiAoIi8iLCAiL2hlYWx0aCIpOgogICAgICAgICAgICAgICAgc2VsZi5fc2VuZCgyMDAsIHsKICAgICAgICAgICAgICAgICAgICAic3RhdHVzIjogIm9rIiwKICAgICAgICAgICAgICAgICAgICAic2VydmljZSI6IHN2YywKICAgICAgICAgICAgICAgICAgICAicmVnaW9uIjogImNuLW5vcnRoLTQiLAogICAgICAgICAgICAgICAgICAgICJkYiI6ICJub3QtY29ubmVjdGVkIiwKICAgICAgICAgICAgICAgICAgICAicmVkaXMiOiAibm90LWNvbm5lY3RlZCIsCiAgICAgICAgICAgICAgICAgICAgIm5vdGUiOiAiaWN0LWh1YXdlaSBtaW5pbWFsIGhlYWx0aCBlbmRwb2ludDsgcmVhbCBhcHAgZGVwbG95ZWQgYnkgY29kZSBsaW5lIiwKICAgICAgICAgICAgICAgIH0pCiAgICAgICAgICAgIGVsc2U6CiAgICAgICAgICAgICAgICBzZWxmLl9zZW5kKDQwNCwgeyJlcnJvciI6ICJub3QgZm91bmQifSkKICAgICAgICBkZWYgbG9nX21lc3NhZ2Uoc2VsZiwgKmFyZ3MpOgogICAgICAgICAgICBwYXNzCiAgICByZXR1cm4gc29ja2V0c2VydmVyLlRDUFNlcnZlcigoIjAuMC4wLjAiLCBwb3J0KSwgSGFuZGxlcikKCmFwaSA9IG1ha2UoODc4OCwgImFwaSIpCndlYiA9IG1ha2UoMzAwMCwgIndlYiIpCnRocmVhZGluZy5UaHJlYWQodGFyZ2V0PWFwaS5zZXJ2ZV9mb3JldmVyLCBkYWVtb249VHJ1ZSkuc3RhcnQoKQp0aHJlYWRpbmcuVGhyZWFkKHRhcmdldD13ZWIuc2VydmVfZm9yZXZlciwgZGFlbW9uPVRydWUpLnN0YXJ0KCkKdGhyZWFkaW5nLkV2ZW50KCkud2FpdCgpClBZRU9GCgpjYXQgPiAvZXRjL3N5c3RlbWQvc3lzdGVtL2ljdC1oZWFsdGguc2VydmljZSA8PCdVTklURU9GJwpbVW5pdF0KRGVzY3JpcHRpb249aWN0LWh1YXdlaSBtaW5pbWFsIGhlYWx0aCBlbmRwb2ludHMKQWZ0ZXI9bmV0d29yay50YXJnZXQKW1NlcnZpY2VdCkV4ZWNTdGFydD0vdXNyL2Jpbi9weXRob24zIC9vcHQvaWN0LWhlYWx0aC9oZWFsdGgucHkKUmVzdGFydD1hbHdheXMKVXNlcj1yb290CltJbnN0YWxsXQpXYW50ZWRCeT1tdWx0aS11c2VyLnRhcmdldApVTklURU9GCgpzeXN0ZW1jdGwgZGFlbW9uLXJlbG9hZApzeXN0ZW1jdGwgZW5hYmxlIGljdC1oZWFsdGguc2VydmljZQpzeXN0ZW1jdGwgcmVzdGFydCBpY3QtaGVhbHRoLnNlcnZpY2UK",
+      "OS-SRV-USG:launched_at": "2026-12-14T17:56:21.000000",
+      "OS-EXT-SRV-ATTR:kernel_id": "",
+      "OS-EXT-SRV-ATTR:launch_index": 0,
+      "disabled_actions": null,
+      "host_status": "UP",
+      "OS-EXT-SRV-ATTR:reservation_id": "r-az4ucawn",
+      "OS-EXT-SRV-ATTR:hostname": "cm-ict-ecs",
+      "OS-SRV-USG:terminated_at": null,
+      "sys_tags": [
+        {
+          "key": "_sys_enterprise_project_id",
+          "value": "0"
+        }
+      ],
+      "security_groups": [
+        {
+          "id": "f6a4e55f-8f79-4898-865c-530f0d2c3d52",
+          "name": "cm-ict-sg"
+        }
+      ],
+      "image": {
+        "id": "89ac6e18-d938-4b0d-b038-bcdb03a1b87f"
+      },
+      "hypervisor": null,
+      "auto_terminate_time": "",
+      "cpu_options": {
+        "hw:cpu_threads": null
+      },
+      "enclave_options": {
+        "enabled": false
+      },
+      "capacity_reservation_id": null,
+      "capacity_reservation_specification": {
+        "id": null,
+        "preference": null
+      },
+      "security_options": {
+        "secure_boot_enabled": null,
+        "tpm_enabled": null
+      },
+      "spod_id": null,
+      "serial_console_options": {
+        "enabled": false
+      },
+      "network_interfaces": [
+        {
+          "primary": true,
+          "association": {
+            "public_ip_address": "121.36.99.226"
+          },
+          "port_id": "0ca7d35f-7a50-418b-8574-44ba07232e99",
+          "ip_addresses": [
+            "10.0.0.37"
+          ],
+          "ipv6_addresses": null,
+          "subnet_id": "4c10250c-12ca-4852-84f2-88ad5fb1c1a7"
+        }
+      ]
+    }
+  ]
+}

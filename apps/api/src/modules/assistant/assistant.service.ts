@@ -49,6 +49,7 @@ import type {
   UserTaskRecord,
 } from '../../repos/types';
 import { localized } from '../rules/engine-adapter';
+import { rankSources } from '../knowledge/recall';
 import type { AnswerProvider, RewriteInput } from './providers/types';
 
 /** 助手服务。 */
@@ -423,26 +424,15 @@ export class AssistantService {
     };
   }
 
-  /** 自由问答：只在知识目录里做关键词召回，命中才给引用。 */
+  /** 自由问答：知识目录混合召回（关键词 + 可选向量），命中才给引用。 */
   private async composeFreeAnswer(
     text: string,
     locale: Locale,
   ): Promise<Omit<AssistantMessage, 'message_id' | 'conversation_id' | 'usage'>> {
     const sources = await this.repo.knowledge.listSources();
-    const tokens = tokenize(text);
-    // 命中数打分：只靠「包含任意一个词」会把 hello/how 这类词算进去，
-    // 于是「sim card」的问题可能召回签证页。要求至少命中 2 个词，并按分数排序。
-    const scored = sources
-      .map((source) => {
-        const haystack = `${source.title} ${source.summary_en} ${source.summary_zh}`.toLowerCase();
-        const score = tokens.filter((token) => haystack.includes(token)).length;
-        return { source, score };
-      })
-      .filter((entry) => entry.score >= 2)
-      .sort((left, right) => right.score - left.score || left.source.source_id.localeCompare(right.source.source_id))
-      .slice(0, 3)
-      .map((entry) => entry.source);
-    const hits = scored;
+    // L4 社区来源在 recall 层即被排除；关键词兜底，配置了 embedding 端点则叠加向量相似度。
+    const scored = await rankSources(text, sources, this.cfg, 3);
+    const hits = scored.map((entry) => entry.source);
 
     if (hits.length === 0) {
       return {
@@ -568,45 +558,6 @@ function toEntryPoint(source: KnowledgeSourceRecord): OfficialEntryPoint {
     url: source.url,
     verified_at: source.last_verified_at === null ? null : source.last_verified_at.toISOString(),
   };
-}
-
-/** 极简分词（stub provider 只用它做召回，不参与答案生成）。 */
-const STOP_WORDS = new Set([
-  'how',
-  'what',
-  'when',
-  'where',
-  'why',
-  'the',
-  'and',
-  'for',
-  'are',
-  'can',
-  'does',
-  'did',
-  'you',
-  'your',
-  'with',
-  'from',
-  'this',
-  'that',
-  'have',
-  'need',
-  'want',
-  'about',
-  'there',
-  'they',
-  'will',
-  'should',
-  'would',
-]);
-
-function tokenize(text: string): string[] {
-  return text
-    .toLowerCase()
-    .split(/[^a-z0-9\u4e00-\u9fa5]+/)
-    .map((token) => token.trim())
-    .filter((token) => token.length >= 2 && !STOP_WORDS.has(token));
 }
 
 /* -------------------------------------------------------------------------- */

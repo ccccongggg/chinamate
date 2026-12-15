@@ -23,11 +23,14 @@ import { TasksService } from './modules/tasks/tasks.service';
 import { MemoryRepository } from './repos/memory/index';
 import { PostgresRepository } from './repos/postgres/index';
 import type { Repository } from './repos/types';
+import { RedisCache } from './infra/redis-cache';
 
 /** 装配结果的类型（路由层只依赖这个）。 */
 export interface Container {
   config: AppConfig;
   repo: Repository;
+  /** Redis 缓存 / 会话 / 额度计数适配器（未配置或连接失败时回退内存）。 */
+  cache: RedisCache;
   services: {
     session: SessionService;
     profile: ProfileService;
@@ -51,9 +54,9 @@ export function buildRepository(cfg: AppConfig): Repository {
     console.info('[cm/api] repository: memory (DATABASE_URL not set — demo data lives in-process)');
     return new MemoryRepository();
   }
-  console.warn(
-    '[cm/api] repository: postgres (skeleton) — DATABASE_URL is set, but the Postgres repository in this build is a stub. ' +
-      'Read endpoints and writes will fail with NOT_IMPLEMENTED. Unset DATABASE_URL to use the in-memory repository.',
+  console.info(
+    '[cm/api] repository: postgres (DATABASE_URL set). Connection health is checked via /health ping; ' +
+      'unset DATABASE_URL to fall back to the in-memory repository.',
   );
   return new PostgresRepository();
 }
@@ -89,13 +92,14 @@ export function buildAnswerProvider(cfg: AppConfig): AnswerProvider | null {
 /** 构造全部 service（顺序即依赖顺序）。 */
 export function buildContainer(cfg: AppConfig = defaultConfig, repo?: Repository): Container {
   const repository = repo ?? buildRepository(cfg);
+  const cache = new RedisCache(cfg);
   const answerProvider = buildAnswerProvider(cfg);
 
   const notifications = new NotificationsService(repository);
   const plans = new PlansService({ repo: repository, notifications, config: cfg });
   const profile = new ProfileService(repository, plans);
   const tasks = new TasksService(repository, plans);
-  const session = new SessionService(repository, cfg);
+  const session = new SessionService(repository, cfg, cache);
   const assistant = new AssistantService(repository, cfg, answerProvider);
   const knowledge = new KnowledgeService(repository);
   const culture = new CultureService(repository);
@@ -103,6 +107,7 @@ export function buildContainer(cfg: AppConfig = defaultConfig, repo?: Repository
   return {
     config: cfg,
     repo: repository,
+    cache,
     services: { session, profile, plans, tasks, notifications, assistant, knowledge, culture },
   };
 }

@@ -8,7 +8,8 @@
  */
 import { randomUUID } from 'node:crypto';
 import type { AppConfig } from '../../config';
-import type { Repository } from '../../repos/types';
+import type { Repository, SessionRecord } from '../../repos/types';
+import type { RedisCache } from '../../infra/redis-cache';
 
 /** 建立会话的结果（路由层据此写 cookie）。 */
 export interface SessionBootstrapResult {
@@ -25,7 +26,17 @@ export class SessionService {
   constructor(
     private readonly repo: Repository,
     private readonly cfg: AppConfig,
+    private readonly cache?: RedisCache,
   ) {}
+
+  /** 会话缓存键；Redis 不可用时由适配器回退进程内 Map。 */
+  private sessionCacheKey(sessionId: string): string {
+    return `cm:sess:${sessionId}`;
+  }
+
+  private get sessionTtlSeconds(): number {
+    return this.cfg.sessionTtlDays * 24 * 60 * 60;
+  }
 
   /**
    * 建立或复用匿名会话。
@@ -37,10 +48,16 @@ export class SessionService {
     const now = new Date();
 
     if (existingSessionId !== null && existingSessionId.length > 0) {
-      const existing = await this.repo.sessions.findValid(existingSessionId, now);
+      const cacheKey = this.sessionCacheKey(existingSessionId);
+      let existing = (await this.cache?.getJson<SessionRecord>(cacheKey)) ?? null;
+      if (existing === null) {
+        existing = await this.repo.sessions.findValid(existingSessionId, now);
+      }
       if (existing !== null) {
         const expiresAt = new Date(now.getTime() + this.cfg.sessionTtlDays * 24 * 60 * 60 * 1000);
         await this.repo.sessions.touch(existing.id, now, expiresAt);
+        const refreshed: SessionRecord = { ...existing, expires_at: expiresAt, last_used_at: now };
+        await this.cache?.setJson(cacheKey, refreshed, this.sessionTtlSeconds);
         const user = await this.repo.users.findById(existing.user_id);
         return {
           user_id: existing.user_id,
@@ -62,6 +79,7 @@ export class SessionService {
     // 档案行随会话一起建：保证 `GET /profile` 永远能返回默认档案，而不是 404
     await this.repo.profiles.ensure(user.id, now);
     await this.repo.users.touchLastSeen(user.id, now);
+    await this.cache?.setJson(this.sessionCacheKey(session.id), session, this.sessionTtlSeconds);
 
     return {
       user_id: user.id,
@@ -78,6 +96,7 @@ export class SessionService {
       return;
     }
     await this.repo.sessions.delete(sessionId);
+    await this.cache?.del(this.sessionCacheKey(sessionId));
   }
 
   /** 生成一个不会与真实会话冲突的演示会话 id（仅供 `seed/demo.ts` 使用）。 */

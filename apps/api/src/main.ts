@@ -41,8 +41,7 @@ async function main(): Promise<void> {
   const shutdown = (signal: string): void => {
     console.info(`[cm/api] received ${signal}, shutting down...`);
     server.close(() => {
-      void closePool()
-        .catch(() => undefined)
+      void Promise.all([closePool().catch(() => undefined), container.cache.close().catch(() => undefined)])
         .finally(() => {
           console.info('[cm/api] closed');
           process.exit(0);

@@ -392,6 +392,16 @@ export interface KnowledgeSourceRecord {
   /** 检索用摘要（不对外暴露全文时用它填充 citation.quote）。 */
   summary_en: string;
   summary_zh: string;
+  /** 来源层级 L1–L4；缺省视为 L2。 */
+  source_tier?: 'L1' | 'L2' | 'L3' | 'L4';
+  /** 来源类型标签。 */
+  source_type?: string;
+  /** 相互印证的独立官方来源数量。 */
+  consensus_count?: number;
+  /** 复核周期（天）。 */
+  review_cycle_days?: number;
+  /** 许可证 / 引用合规备注。 */
+  license_note?: string;
   updated_at: Date;
 }
 

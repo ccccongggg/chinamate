@@ -6,3 +6,9 @@
  */
 export * from './schema/index.js';
 export * from './client.js';
+
+/**
+ * 透传 drizzle 查询辅助函数，供上层仓储构造 where / 排序条件。
+ * 不在 @cm/api 重复声明 drizzle-orm 依赖，避免两套 ORM 版本漂移。
+ */
+export { and, asc, desc, eq, gt, inArray, isNull, ne, sql } from 'drizzle-orm';

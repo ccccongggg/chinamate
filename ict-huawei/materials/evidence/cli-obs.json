@@ -1,0 +1,6 @@
+OBS 对象存储桶核对（obsutil ls -s）
+时间：2026-12-15（cn-north-4）
+Bucket number: 0
+
+说明：本线未创建任何 OBS 桶；媒体/附件对象存储待后续按 RDS 库表方案确定后再开通。
+CLI（hcloud OBS）在当前 profile 下无 ListBuckets 子命令，故以 obsutil 直读为准。
