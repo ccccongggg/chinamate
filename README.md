@@ -24,7 +24,7 @@
 - **AI 助手：判定与表达分离**：`answer_mode`、`citations`、`guardrail`、高风险拦截全部由确定性代码产出，LLM 只负责把结论说自然；模型超时或异常自动回退确定性文案，接口仍返回 200。
 - **多端可用的产品形态**：底栏 4 项（首页 / 任务 / 探索 / 我的），独立全屏 AI 助手对话页（携带来源上下文返回），学习中文、文章详情、个人档案、通知、设置、帮助、知识证据等二级页。
 - **渐进式档案 + 本地优先**：首次进入为新人引导问答；未接后端时前端演示模式可走通完整用户路径。
-- **可插拔数据层**：不配置数据库时自动走内存仓储；配置后启用 PostgreSQL 22 张表（Drizzle）与 Redis 缓存 / 会话 / 额度计数，连接失败自动回退。
+- **可插拔数据层**：不配置数据库时自动走内存仓储；配置后启用 PostgreSQL 22 张表（Drizzle），`ict` 分支另提供 Redis 缓存 / 会话 / 额度计数；连接失败自动回退，不阻断主流程。
 
 ## 技术架构
 
@@ -55,13 +55,13 @@ cp .env.example .env                # 按注释选择 AI 方案，密钥一律�
 pnpm --filter @cm/api dev           # API，默认 http://localhost:8788
 pnpm --filter @cm/web dev           # Web，默认 http://localhost:3000
 
-# 可选：PostgreSQL + Redis
+# 可选：PostgreSQL（+ Redis，Redis 与 db:seed:knowledge 由 ict 分支提供）
 docker compose up -d                # postgres:16 + pgvector，宿主端口 5433
 # .env：DATABASE_URL=postgres://chinamate:chinamate@localhost:5433/chinamate
-#       REDIS_URL=redis://localhost:6379（可选，留空回退内存缓存）
+#       REDIS_URL=redis://localhost:6379（ict 分支可选，留空回退内存缓存）
 pnpm db:generate                    # 生成增量迁移（基线 migrations/0001_init.sql）
 pnpm db:seed                        # 写入城市 / 学校 / 运营参数种子
-pnpm db:seed:knowledge              # 写入知识来源 / 文化内容种子（Postgres）
+pnpm db:seed:knowledge              # 写入知识来源 / 文化内容种子（ict 分支）
 ```
 
 ### 质量门禁
@@ -93,7 +93,7 @@ pnpm demo:freshness                 # 演示数据新鲜度校验
 > 第十一届华为 ICT 大赛中国赛 · 创新赛 · 赛题一「基于华为云产品打造 AI 创新应用」
 > 队伍：齐鲁理工学院 · 保二争一 ｜ 队长：印贤聪 ｜ 指导老师：刘娈琦
 
-该分支在主线代码基础上补齐了云上真实部署所需的持久层，并归档全部初赛材料：
+该分支补齐了云上真实部署所需的持久层（PostgreSQL 仓储 + Redis 适配器）、修复了三个云上才暴露的缺陷，并归档全部初赛材料：
 
 ```
 浏览器 → http://121.36.99.226:3000   (ECS t6.medium.2，Ubuntu 22.04，systemd: chinamate-web)
